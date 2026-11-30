@@ -11,6 +11,7 @@ import mindustry.entities.abilities.*;
 import mindustry.entities.bullet.*;
 import mindustry.entities.part.*;
 import mindustry.entities.pattern.*;
+import mindustry.entities.units.*;
 import mindustry.gen.*;
 import mindustry.graphics.*;
 import mindustry.type.*;
@@ -476,7 +477,7 @@ public class AstraUnitTypes {
 			singleTarget = true;
 
 			health = 1350;
-			armor = 7f;
+			armor = 8f;
 			hitSize = 17f;
 			fogRadius = 14f;
 			itemCapacity = 40;
@@ -820,7 +821,7 @@ public class AstraUnitTypes {
 					lifetime = 32f;
 					width = height = 7f;
 					splashDamageRadius = 1.6f * tilesize;
-					splashDamage = 24;
+					splashDamage = 32;
 					scaledSplashDamage = true;
 
 					recoil = 0.6f;
@@ -843,8 +844,8 @@ public class AstraUnitTypes {
 		centurion = new AstraUnitType("centurion") {{
 			aiController = RaiderAI::new;
 
-			health = 1200;
-			armor = 8f;
+			health = 1250;
+			armor = 7f;
 			hitSize = 18f;
 			fogRadius = 18f;
 			itemCapacity = 40;
@@ -855,99 +856,104 @@ public class AstraUnitTypes {
 
 			canBoost = true;
 			engineColor = AstraPal.missileOrange;
-			boostMultiplier = 1.8f;
-			setEnginesMirror(new UnitEngine(7f, -9.5f, 4.8f, 300f));
+			boostMultiplier = 1.6f;
+			setEnginesMirror(new UnitEngine(7f, -10.5f, 4.8f, 300f));
 
-			weapons.add(
-				new AstraWeapon("astramod-heavy-rocket-launcher") {{
-					reload = 140f;
-					recoil = 0.8f;
-					alternate = false;
-					shoot.shots = 3;
-					shoot.shotDelay = 10f;
-					accel = 0.3f;
+			weapons.add(new SalvoWeapon("astramod-heavy-rocket-launcher", 3, true) {{
+				reload = 180f;
+				salvoReload = 40f;
+				recoil = 0.8f;
+				alternate = false;
+				shoot.shots = 2;
+				shoot.firstShotDelay = shoot.shotDelay = 10f;
+				shoots.set(0, new ShootPattern() {{ firstShotDelay = 10f; shots = 3; shotDelay = 10f; }});
 
-					top = true;
-					x = 11.25f;
-					y = -0.25f;
-					shootY = 5f;
-					heatColor = AstraPal.heat;
-					cooldownTime = 160f;
+				top = true;
+				x = 11.25f;
+				y = -3f;
+				shootY = 5f;
+				heatColor = AstraPal.heat;
+				cooldownTime = 160f;
 
-					shootSound = Sounds.shootMissileLarge;
-					shootSoundVolume = 1f;
+				shootSound = Sounds.shootMissileLarge;
+				shootSoundVolume = 1f;
 
-					bullet = new MissileBulletType(4f, 10, "astramod-torpedo") {{
-						lifetime = 50f;
-						width = height = 12f;
-						splashDamageRadius = 3f * tilesize;
-						splashDamage = 60;
-						scaledSplashDamage = true;
+				bullet = new MissileBulletType(4f, 10, "astramod-torpedo") {{
+					lifetime = 42f;
+					width = height = 10f;
+					splashDamageRadius = 3f * tilesize;
+					splashDamage = 45;
+					scaledSplashDamage = true;
 
-						recoil = 0.8f;
-						keepVelocity = false;
-						scaleLife = true;
-						homingPower = 0.8f;
-						drag = -0.003f;
+					recoil = 0.1f;
+					keepVelocity = false;
+					scaleLife = true;
+					homingPower = 0.15f;
+					drag = -0.003f;
 
-						frontColor = AstraPal.missileOrange;
-						backColor = trailColor = AstraPal.missileOrangeBack;
-						shootEffect = AstraFx.triFlare(this, 1.5f);
-						hitEffect = AstraFx.dynamicExplosion(this, 12, 5);
-						trailLength = 6;
-						trailEffect = Fx.none;
-					}};
-				}},
-				new AstraWeapon("astramod-centurion-repeater") {{
-					reload = 160f;
-					recoil = 2f;
-					inaccuracy = 3f;
+					status = StatusEffects.blasted;
+					statusChance = 0.3f;
 
-					top = false;
-					mirror = false;
-					x = 10.5f;
-					y = 6.75f;
-					shootY = 5.5f;
-					layerOffset = -0.02f;
-					ejectEffect = Fx.casing2;
-					shoot = new ShootAlternate(1.5f) {{
-						shots = 8;
-						shotDelay = 8f;
-					}};
+					frontColor = AstraPal.missileOrange;
+					backColor = trailColor = AstraPal.missileOrangeBack;
+					shootEffect = AstraFx.triFlare(this, 1.5f);
+					hitEffect = AstraFx.dynamicExplosion(this, 12, 5);
+					trailLength = 6;
+					trailEffect = Fx.none;
+				}};
+			}},
+			new AstraWeapon("astramod-centurion-repeater") {{
+				reload = 60f;
+				recoil = 2f;
+				inaccuracy = 3f;
 
-					shootSound = Sounds.shootScatter;
-					shootSoundVolume = 0.8f;
+				mirror = false;
+				x = 10.5f;
+				y = 6.75f;
+				shootY = 5.5f;
+				layerOffset = -0.02f;
+				ejectEffect = Fx.casing2;
+				shoot = new ShootAlternate(1.5f) {{
+					shots = 2;
+					shotDelay = 8f;
+				}};
 
-					bullet = new BasicBulletType(4f, 16) {{
-						width = 7f;
-						height = 12f;
-						lifetime = 20f;
-						trailLength = 4;
-					}};
-				}},
-				new Weapon("astramod-centurion-puncher") {{
-					reload = 100f;
-					shootCone = 45f;
-					recoil = -3f;
+				shootSound = Sounds.shootScatter;
+				shootSoundVolume = 0.8f;
 
-					top = false;
-					mirror = false;
-					x = -10.75f;
-					y = 8f;
-					shootY = 9f;
-					layerOffset = -0.02f;
-					shootSound = Sounds.none;
+				bullet = new BasicBulletType(4f, 16) {{
+					width = 7f;
+					height = 12f;
+					lifetime = 30f;
+					trailLength = 4;
+				}};
+			}
+			@Override public boolean shouldShoot(Unit unit, WeaponMount mount, boolean wasFlipped, float velLen) {
+				return super.shouldShoot(unit, mount, wasFlipped, velLen) && SalvoWeapon.currentSalvo(unit.mounts[0]) == 0
+					&& unit.mounts[0].reload < weapons.get(0).reload - 45f;
+			}},
+			new ProximityWeapon("astramod-centurion-puncher") {{
+				reload = 100f;
+				shootCone = 45f;
+				recoil = -3f;
 
-					bullet = new MeleeBulletType(50f) {{
-						hitSize = 13f;
-						rangeOverride = 15f;
-						armorMultiplier = 0.5f;
-						knockback = 20f;
-						hitSoundVolume = 1.8f;
-						hitEffect = AstraFx.dynamicBurst(AstraPal.missileOrange, AstraPal.missileOrangeBack, 1.4f);
-					}};
-				}}
-			);
+				mirror = false;
+				x = -10.75f;
+				y = 8f;
+				shootY = 9f;
+				layerOffset = -0.02f;
+				useAttackRange = false;
+				shootSound = Sounds.none;
+
+				bullet = new MeleeBulletType(20) {{
+					hitSize = 13f;
+					rangeOverride = 24f;
+					armorMultiplier = 0.5f;
+					knockback = 20f;
+					hitSoundVolume = 2f;
+					hitEffect = AstraFx.dynamicBurst(AstraPal.missileOrange, AstraPal.missileOrangeBack, 1.4f);
+				}};
+			}});
 		}};
 
 		// region STEALTH MECHS
@@ -1662,7 +1668,7 @@ public class AstraUnitTypes {
 
 			omniMovement = false;
 			speed = 2.3f;
-			accel = 0.8f;
+			accel = 0.4f;
 			drag = 0.12f;
 			knockbackMultiplier = 2f;
 
@@ -1712,7 +1718,7 @@ public class AstraUnitTypes {
 				bullet = new LightningBulletType() {{
 					lightningColor = hitColor = Pal.sapBullet;
 					damage = 4f;
-					createChance = 0.8f;
+					createChance = 0.75f;
 					lightningLength = 10;
 					lightningLengthRand = 7;
 

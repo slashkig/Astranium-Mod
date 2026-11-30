@@ -312,7 +312,9 @@ public class AzirisTechTree {
 					});
 				});
 				node(legion, () -> {
-					node(decanus);
+					node(decanus, () -> {
+						node(centurion);
+					});
 				});
 				node(zenaida, () -> {
 					node(trexon, () -> {

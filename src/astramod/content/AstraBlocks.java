@@ -4335,7 +4335,7 @@ public class AstraBlocks {
 				new UnitPlan(AstraUnitTypes.baeri, 16f * Time.toSeconds, ItemStack.with(
 					AstraItems.iron, 20,
 					Items.silicon, 10,
-					Items.coal, 15
+					Items.graphite, 5
 				))
 			);
 		}};
@@ -4553,7 +4553,7 @@ public class AstraBlocks {
 			addUpgrade(AstraUnitTypes.trexon, AstraUnitTypes.oriolus, 40f * Time.toSeconds, ItemStack.with(
 				AstraItems.steel, 60,
 				AstraItems.magnetite, 55,
-				Items.silicon, 90,
+				Items.silicon, 80,
 				Items.titanium, 50
 			));
 			addUpgrade(AstraUnitTypes.achillion, AstraUnitTypes.strelitz, 38f * Time.toSeconds, ItemStack.with(
@@ -4561,6 +4561,12 @@ public class AstraBlocks {
 				Items.graphite, 50,
 				Items.silicon, 80,
 				Items.titanium, 60
+			));
+			addUpgrade(AstraUnitTypes.decanus, AstraUnitTypes.centurion, 39f * Time.toSeconds, ItemStack.with(
+				Items.graphite, 80,
+				Items.silicon, 90,
+				AstraItems.lithium, 50,
+				Items.blastCompound, 40
 			));
 		}};
 
