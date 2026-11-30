@@ -5,6 +5,7 @@ import mindustry.world.meta.*;
 public class AstraStat {
 	public static final Stat
 		detonation = new Stat("detonation", StatCat.function),
+		reloadTime = new Stat("reloadTime", StatCat.function),
 		effectStack = new Stat("effectStack", StatCat.function),
 		applies = new Stat("applies", StatCat.function),
 		magneticStrength = new Stat("magneticStrength", StatCat.function),
