@@ -9,6 +9,7 @@ import mindustry.ai.types.*;
 import mindustry.content.*;
 import mindustry.entities.abilities.*;
 import mindustry.entities.bullet.*;
+import mindustry.entities.effect.*;
 import mindustry.entities.part.*;
 import mindustry.entities.pattern.*;
 import mindustry.entities.units.*;
@@ -58,7 +59,7 @@ public class AstraUnitTypes {
 	// tank
 	@EntityPoint(TankUnit.class) public static UnitType
 		vitex,
-		aculei, echidna,
+		aculei, echidna, pilos,
 		arbalest, bartizan,
 		meissa, saiph,
 		superBartizan;
@@ -108,8 +109,8 @@ public class AstraUnitTypes {
 				reload = 30f;
 
 				top = false;
-				x = 5f;
-				y = 3.75f;
+				x = 5.5f;
+				y = 3.5f;
 				layerOffset = -0.1f;
 				shootSound = Sounds.shootAlpha;
 
@@ -157,7 +158,7 @@ public class AstraUnitTypes {
 				shoot.shots = 3;
 				shoot.shotDelay = 5f;
 				inaccuracy = 6f;
-				x = 5.5f;
+				x = 5.75f;
 				y = 2.5f;
 				top = false;
 				layerOffset = -0.1f;
@@ -568,7 +569,7 @@ public class AstraUnitTypes {
 					range = 60f;
 					collidesGround = false;
 
-					shootEffect = AstraFx.colorFlare(this);
+					shootEffect = AstraFlareFx.colorFlare(this);
 				}};
 			}});
 		}};
@@ -765,7 +766,8 @@ public class AstraUnitTypes {
 
 					frontColor = AstraPal.missileOrange;
 					backColor = trailColor = AstraPal.missileOrangeBack;
-					shootEffect = AstraFx.triFlare(this, 1.5f);
+					shootEffect = new MultiEffect(AstraFx.rocketSmoke(0.8f), AstraFlareFx.triFlare(this, 1.5f));
+					smokeEffect = Fx.none;
 					hitEffect = AstraFx.dynamicExplosion(this, 7, 6);
 					trailChance = 0f;
 					trailInterval = 3f;
@@ -832,7 +834,8 @@ public class AstraUnitTypes {
 
 					frontColor = AstraPal.missileOrange;
 					backColor = trailColor = AstraPal.missileOrangeBack;
-					shootEffect = AstraFx.triFlare(this);
+					shootEffect = new MultiEffect(AstraFx.rocketSmoke(0.5f), AstraFlareFx.triFlare(this));
+					smokeEffect = Fx.none;
 					hitEffect = AstraFx.dynamicExplosion(this, 6, 2);
 					trailChance = 0f;
 					trailInterval = 4f;
@@ -896,7 +899,7 @@ public class AstraUnitTypes {
 
 					frontColor = AstraPal.missileOrange;
 					backColor = trailColor = AstraPal.missileOrangeBack;
-					shootEffect = AstraFx.triFlare(this, 1.5f);
+					shootEffect = new MultiEffect(AstraFx.rocketSmoke(1.3f), AstraFlareFx.triFlare(this, 1.5f));
 					hitEffect = AstraFx.dynamicExplosion(this, 12, 5);
 					trailLength = 6;
 					trailEffect = Fx.none;
@@ -1288,7 +1291,7 @@ public class AstraUnitTypes {
 					trailWidth = 1f;
 
 					smokeEffect = Fx.shootSmallSmoke;
-					shootEffect = AstraFx.tFlare(this, Pal.missileYellowBack);
+					shootEffect = AstraFlareFx.tFlare(this, Pal.missileYellowBack);
 					hitEffect = AstraFx.hitSniper;
 				}};
 			}});
@@ -1367,7 +1370,7 @@ public class AstraUnitTypes {
 					trailLength = 15;
 					trailScl = 3f;
 					shootEffect = AstraFx.mortarShoot(this, 12, 4, 12f, 1.5f);
-					hitEffect = AstraFx.dynamicExplosion(this, AstraFx.defBitDensity, 7);
+					hitEffect = AstraFx.dynamicExplosion(this, AstraFx.BIT_DENSITY, 7);
 					despawnEffect = AstraFx.hitColor(this);
 					shootSoundVolume = 1.5f;
 				}};
@@ -1629,7 +1632,10 @@ public class AstraUnitTypes {
 				color = Pal.sapBullet;
 			}});
 
-			abilities.add(new MoveEffectAbility(0f, -7f, null, Fx.missileTrailShort, 6f) {{ teamColor = true; }});
+			abilities.add(new MoveEffectAbility(0f, -7f, Pal.sapBullet, AstraFx.hoverTrail(7f, 25f), 6f) {{
+				parentizeEffects = true;
+				minVelocity = 0.6f;
+			}});
 
 			weapons.add(new Weapon() {{
 				reload = 15f;
@@ -1651,7 +1657,7 @@ public class AstraUnitTypes {
 					status = StatusEffects.none;
 
 					hitColor = color = Pal.sapBullet;
-					shootEffect = AstraFx.energyFlare(Pal.sapBullet, Pal.sapBulletBack, AstraPal.sapBulletDarker);
+					shootEffect = AstraFlareFx.energyFlare(Pal.sapBullet, Pal.sapBulletBack, AstraPal.sapBulletDarker);
 					despawnEffect = Fx.none;
 				}};
 			}});
@@ -1675,6 +1681,7 @@ public class AstraUnitTypes {
 			lowAltitude = true;
 			engineOffset = 6.75f;
 			engineSize = 2.5f;
+			trailLength = 4;
 
 			weapons.add(new Weapon("astramod-newt-sapper") {{
 				reload = 12.4f;
@@ -1697,7 +1704,7 @@ public class AstraUnitTypes {
 					status = StatusEffects.none;
 
 					hitColor = color = Pal.sapBullet;
-					shootEffect = AstraFx.energyFlare(Pal.sapBullet, Pal.sapBulletBack, AstraPal.sapBulletDarker);
+					shootEffect = AstraFlareFx.energyFlare(Pal.sapBullet, Pal.sapBulletBack, AstraPal.sapBulletDarker);
 					despawnEffect = Fx.none;
 				}};
 			}},
@@ -1722,7 +1729,8 @@ public class AstraUnitTypes {
 					lightningLength = 10;
 					lightningLengthRand = 7;
 
-					smokeEffect = shootEffect = Fx.none;
+					shootEffect = AstraFx.electroTrail();
+					smokeEffect = Fx.none;
 				}};
 			}});
 		}};

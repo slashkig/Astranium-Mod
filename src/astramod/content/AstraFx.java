@@ -6,30 +6,25 @@ import arc.graphics.*;
 import arc.graphics.g2d.*;
 import arc.struct.*;
 import mindustry.entities.effect.*;
-import mindustry.game.Team;
 import mindustry.graphics.*;
 import mindustry.content.*;
 import mindustry.entities.*;
 import mindustry.entities.bullet.*;
 import mindustry.gen.*;
 import astramod.graphics.*;
+import static astramod.content.AstraFlareFx.*;
 
 public class AstraFx {
 	public static final Rand rand = new Rand();
-	public static final Vec2 tmp = new Vec2();
-	public static final float defLifetime = 12f;
-
-	// Default tri values for all flares
-	public static final float defWidth = 6f, defLen = 15f, defBackLen = 3f, defLightRad = 15f;
-
-	// Default values for starFlare()
-	public static final float defaultStarLifetime = 15f;
-	public static final int defaultStarPoints = 4;
+	public static final Vec2 vec = new Vec2();
+	public static final float DEFAULT_LIFETIME = 12f;
 
 	// Default values for dynamicExplosion()
-	public static final int defBitDensity = 10;
-	public static final float explosionLifetime = 40f, defCircleSize = 8f;
+	public static final int BIT_DENSITY = 10;
+	public static final float EXPLOSION_LIFETIME = 40f;
 
+	// Default values for snowflake()
+	public static final float SNOWFLAKE_LIFETIME = 100f;
 
 	public static final Effect
 
@@ -81,7 +76,7 @@ public class AstraFx {
 		Drawf.light(e.x, e.y, 23f, color, 0.7f * e.fout());
 	}),
 
-	sonicPulse = new Effect(defLifetime, e -> {
+	sonicPulse = new Effect(DEFAULT_LIFETIME, e -> {
 		Draw.color(Color.white, AstraPal.sonicShotBack, e.fin());
 		Lines.stroke(0.5f + e.fout());
 		Lines.circle(e.x, e.y, 3f * e.fin());
@@ -145,9 +140,9 @@ public class AstraFx {
 
 		Draw.color(e.color, Color.white, e.fin());
 		Lines.stroke(0.2f + 0.8f * e.fout());
-		tmp.trns(e.data instanceof Position pos ? pos.angleTo(e.x, e.y) : rand.random(360f),
+		vec.trns(e.data instanceof Position pos ? pos.angleTo(e.x, e.y) : rand.random(360f),
 			rand.random(2f + e.fin() * 16f));
-		Lines.line(e.x + tmp.x * 0.5f, e.y + tmp.y * 0.5f, e.x + tmp.x, e.y + tmp.y);
+		Lines.line(e.x + vec.x * 0.5f, e.y + vec.y * 0.5f, e.x + vec.x, e.y + vec.y);
 	}),
 
 	// TODO: Give a new makeover for next update. Including Overcharged effects.
@@ -301,7 +296,7 @@ public class AstraFx {
 	}),
 
 	shootMeissa = new MultiEffect(
-		new Effect(defLifetime, e -> {
+		new Effect(DEFAULT_LIFETIME, e -> {
 			Draw.color(AstraPal.crystalFront, AstraPal.crystalBack, e.fin());
 			Lines.stroke(0.5f + e.fout());
 			Lines.circle(e.x, e.y, e.fin() * 5f);
@@ -372,37 +367,40 @@ public class AstraFx {
 			Drawf.light(e.x, e.y, 16f, AstraPal.astraFront, 0.6f * e.fout());
 		});
 
-		e.scaled(30, i -> {
-			float fade = i.foutpowdown();
-			Draw.color(AstraPal.astraBack, AstraPal.astraFront, AstraPal.astraBack, i.fin());
-			Lines.stroke(6f * i.fslope());
+		e.scaled(30, c -> {
+			float fade = c.foutpowdown();
+			Draw.color(AstraPal.astraBack, AstraPal.astraFront, AstraPal.astraBack, c.fin());
+			Lines.stroke(6f * c.fslope());
 			Lines.poly(e.x, e.y, 6, rad * fade, fade * 5 * 60f);
-			Lines.stroke(3f * i.fslope());
+			Lines.stroke(3f * c.fslope());
 			Lines.poly(e.x, e.y, 6, (rad - 25f) * fade, fade * 5 * 60f);
 		});
 	}),
 
-	blastMine = new Effect(40f, e -> {
-		float rad = AstraBlocks.blastMine.destroyBullet.splashDamageRadius;
+	blastMine = new MultiEffect(
+		new Effect(40f, e -> {
+			float rad = AstraBlocks.blastMine.destroyBullet.splashDamageRadius;
 
-		Draw.color(Color.gray);
-		Angles.randLenVectors(e.id, 13, (rad * 1.2f) * e.finpow(), (x, y) -> {
-			Fill.circle(e.x + x, e.y + y, 6f * e.fout());
-		});
+			Draw.color(Color.gray);
+			Angles.randLenVectors(e.id, 13, (rad * 1.2f) * e.finpow(), (x, y) -> {
+				Fill.circle(e.x + x, e.y + y, 6f * e.fout());
+			});
 
-		Draw.color(Pal.blastAmmoFront, Pal.blastAmmoBack, e.finpow());
-		Lines.stroke(3f * e.fout());
-		Angles.randLenVectors(e.id + 1, 10, 1f + (rad * 1.5f) * e.fin(), (x, y) -> {
-			Lines.lineAngle(e.x + x, e.y + y, Mathf.angle(x, y), 8f * e.fout());
-			Drawf.light(e.x, e.y, 20f, Pal.blastAmmoFront, 0.6f * e.fout());
-		});
+			Draw.color(Pal.blastAmmoFront, Pal.blastAmmoBack, e.finpow());
+			Lines.stroke(3f * e.fout());
+			Angles.randLenVectors(e.id + 1, 10, 1f + (rad * 1.5f) * e.fin(), (x, y) -> {
+				Lines.lineAngle(e.x + x, e.y + y, Mathf.angle(x, y), 8f * e.fout());
+				Drawf.light(e.x, e.y, 20f, Pal.blastAmmoFront, 0.6f * e.fout());
+			});
 
-		e.scaled(18f, i -> {
-			Draw.color(Pal.blastAmmoFront, Pal.blastAmmoBack, i.fin());
-			Lines.stroke(8f * i.fout());
-			Lines.circle(e.x, e.y, 2f + i.fin() * rad);
-		});
-	}),
+			e.scaled(18f, i -> {
+				Draw.color(Pal.blastAmmoFront, Pal.blastAmmoBack, i.fin());
+				Lines.stroke(8f * i.fout());
+				Lines.circle(e.x, e.y, 2f + i.fin() * rad);
+			});
+		}),
+		crossFlare(Pal.blastAmmoFront, Pal.blastAmmoBack, 1.5f, 25f)
+	),
 
 	giantMine = new Effect(60f, e -> {
 		float rad = AstraBlocks.giantMine.destroyBullet.splashDamageRadius;
@@ -423,7 +421,7 @@ public class AstraFx {
 
 		Draw.color(AstraPal.fireBulletFront, Pal.blastAmmoFront, e.finpow());
 		Angles.randLenVectors(e.id + 1, 8, 1f + (rad * 1.5f) * e.fin(), (x, y) -> {
-			Drawf.tri(e.x, e.y, 14f * e.fout(), (rad / 1.5f), rand.random(0f, 360f));
+			Drawf.tri(e.x, e.y, 15f * e.fout(), (rad / 1.5f), rand.random(0f, 360f));
 			Drawf.light(e.x, e.y, 20f, AstraPal.fireBulletFront, 0.6f * e.fout());
 		});
 
@@ -435,7 +433,7 @@ public class AstraFx {
 	}),
 
 	fragMine = new Effect(40f, e -> {
-		float rad = AstraBlocks.fragMine.destroyBullet.splashDamageRadius + 24f;
+		float rad = AstraBlocks.fragMine.destroyBullet.splashDamageRadius;
 
 		Draw.color(Color.gray);
 		Angles.randLenVectors(e.id, 13, (rad * 1.2f) * e.finpow(), (x, y) -> {
@@ -446,7 +444,7 @@ public class AstraFx {
 			rand.setSeed(c.id);
 
 			Draw.color(Pal.plastaniumFront, Pal.plastaniumBack, c.finpow());
-			Angles.randLenVectors(c.id + 1, 10, 1f + (rad / 2f) * 1.5f * c.fin(), (x, y) -> {
+			Angles.randLenVectors(c.id + 1, 10, 1f + (rad * 1.5f) * c.fin(), (x, y) -> {
 				Fill.square(c.x + x, c.y + y, rand.random(2f, 6f) * c.fout(), rand.random(0f, 180f));
 				Drawf.light(c.x, c.y, 16f, Pal.plastaniumFront, 0.6f * c.fout());
 			});
@@ -455,12 +453,12 @@ public class AstraFx {
 		e.scaled(18f, i -> {
 			Draw.color(Pal.plastaniumFront, Pal.plastaniumBack, i.fin());
 			Lines.stroke(8f * i.fout());
-			Lines.circle(e.x, e.y, 2f + rad * i.fin());
+			Lines.circle(e.x, e.y, 1.5f + rad * i.fin());
 		});
 	}),
 
 	largeFragMine = new Effect(60f, e -> {
-		float rad = AstraBlocks.largeFragMine.destroyBullet.splashDamageRadius + 20f;
+		float rad = AstraBlocks.largeFragMine.destroyBullet.splashDamageRadius;
 
 		rand.setSeed(e.id);
 
@@ -473,7 +471,7 @@ public class AstraFx {
 			rand.setSeed(c.id);
 			Draw.color(Pal.plastaniumFront, Pal.plastaniumBack, c.fin());
 			Lines.stroke(5f * c.fout());
-			Angles.randLenVectors(c.id + 1, 14, 1f + (rad / 2f) * c.fin(), (x, y) -> {
+			Angles.randLenVectors(c.id + 1, 14, 1f + (rad * 1.5f) * c.fin(), (x, y) -> {
 				Fill.square(c.x + x, c.y + y, rand.random(6f, 10f) * c.fout(), rand.random(0f, 180f));
 				Drawf.light(c.x, c.y, 20f, Pal.blastAmmoFront, 0.6f * c.fout());
 			});
@@ -482,7 +480,7 @@ public class AstraFx {
 		e.scaled(25f, i -> {
 			Draw.color(Pal.plastaniumFront, Pal.plastaniumBack, i.fin());
 			Lines.stroke(8f * i.fout());
-			Lines.circle(e.x, e.y, 2f + rad * i.fin());
+			Lines.circle(e.x, e.y, 1.5f + rad * i.fin());
 		});
 	}),
 
@@ -551,7 +549,7 @@ public class AstraFx {
 			Drawf.light(e.x, e.y, 3f, Pal.lightFlame, 0.8f + e.fout());
 		});
 
-		e.scaled(defLifetime, c -> {
+		e.scaled(DEFAULT_LIFETIME, c -> {
 			Draw.color(Pal.lighterOrange, Pal.lightOrange, c.fin());
 			float w = 6f * c.fout();
 			Drawf.tri(e.x, e.y, w, 15f * c.fout(), c.rotation);
@@ -590,11 +588,11 @@ public class AstraFx {
 		rand.setSeed(e.id);
 		float len = rand.random(0.3f, 0.8f);
 		float angle = rand.random(360f);
-		tmp.trns(angle, e.fin() * 10f * len);
+		vec.trns(angle, e.fin() * 10f * len);
 
 		Draw.color(Pal.lightPyraFlame, Pal.darkPyraFlame, Pal.darkerGray, e.fin());
 		Draw.alpha(e.foutpowdown());
-		Fill.circle(e.x + tmp.x, e.y + tmp.y, 0.3f + rand.random(0.5f, 1f) * e.fout());
+		Fill.circle(e.x + vec.x, e.y + vec.y, 0.3f + rand.random(0.5f, 1f) * e.fout());
 		Drawf.light(e.x, e.y, 20f, Pal.lightPyraFlame, 0.8f + e.foutpowdown());
 	}).layer(Layer.bullet - 0.01f),
 
@@ -602,11 +600,11 @@ public class AstraFx {
 		rand.setSeed(e.id);
 		float len = rand.random(0.3f, 0.8f);
 		float angle = rand.random(360f);
-		tmp.trns(angle, e.fin() * 10f * len);
+		vec.trns(angle, e.fin() * 10f * len);
 
 		Draw.color(Pal.lightPyraFlame, Pal.darkPyraFlame, Pal.darkerGray, e.fin());
 		Draw.alpha(e.foutpowdown());
-		Fill.circle(e.x + tmp.x, e.y + tmp.y, 0.4f + rand.random(1f, 2f) * e.fout());
+		Fill.circle(e.x + vec.x, e.y + vec.y, 0.4f + rand.random(1f, 2f) * e.fout());
 		Drawf.light(e.x, e.y, 20f, Pal.lightPyraFlame, 0.8f + e.foutpowdown());
 	}).layer(Layer.bullet - 0.01f),
 
@@ -634,11 +632,11 @@ public class AstraFx {
 		rand.setSeed(e.id);
 		float len = rand.random(0.3f, 1f);
 		float angle = rand.random(360f);
-		tmp.trns(angle, e.fin() * 10f * len);
+		vec.trns(angle, e.fin() * 10f * len);
 
 		Draw.color(AstraPal.freezeMist, AstraPal.freezeFront, e.finpowdown());
 		Draw.alpha(rand.random(0.3f, 0.8f) * e.fout());
-		Fill.circle(e.x + tmp.x, e.y + tmp.y, 0.6f + rand.random(2f, 6f) * e.foutpowdown());
+		Fill.circle(e.x + vec.x, e.y + vec.y, 0.6f + rand.random(2f, 6f) * e.foutpowdown());
 		Drawf.light(e.x, e.y, 15f, AstraPal.freezeBack, 0.8f * e.foutpowdown());
 	}),
 
@@ -675,42 +673,31 @@ public class AstraFx {
 		});
 	}),
 
-	icyBurst = new Effect(100f, e -> {
-		float rad = 16f;
-		rand.setSeed(e.id);
-		Draw.color(AstraPal.freezeFront, AstraPal.freezeBack, e.fin());
-		e.scaled(60f, i -> {
-			Lines.stroke(6f * i.fout());
-			Lines.circle(e.x, e.y, 2f + i.fin() * 10);
-		});
-
-		Lines.stroke(3f * e.fout());
-		Angles.randLenVectors(e.id + 1, 5, 1f + (rad * 1.5f) * e.fin(), (x, y) -> {
-			Fill.poly(e.x + x, e.y + y, 5, rand.random(1f, 4f) * e.foutpowdown(), rand.random(0f, 180f));
-			Drawf.light(e.x, e.y, 20f, AstraPal.freezeMist, 0.5f * e.fout());
-		});
-
-		Draw.color(AstraPal.freezeMist, AstraPal.freezeFront, e.finpowdown());
-		Draw.alpha(rand.random(0.3f, 0.8f) * e.fout());
-		Angles.randLenVectors(e.id, 14, (rad * 1.2f) * e.finpow(), (x, y) -> {
-			Fill.circle(e.x + x, e.y + y, rand.random(3f, 6f) * e.foutpowdown());
-		});
-
-		int points = 6;
-		float w = 6f;
-		float offset = Mathf.randomSeed(e.id, 360f);
-		for(int i = 0; i < points; i++){
-			float angle = i * 360f / points + offset;
+	icyBurst = new MultiEffect(
+		new Effect(100f, e -> {
+			float rad = 16f;
+			rand.setSeed(e.id);
 			Draw.color(AstraPal.freezeFront, AstraPal.freezeBack, e.fin());
-			Drawf.tri(e.x , e.y, w * e.foutpowdown(), 10f * e.foutpowdown(), angle + 180f);
-		}
-		for(int i = 0; i < points; i++){
-			float angle = i * 360f / points + offset;
-			Draw.color(AstraPal.freezeMist, AstraPal.freezeFront, e.fin());
-			Drawf.tri(e.x , e.y, w * e.foutpowdown(), 6f * e.foutpowdown(), angle + 180f);
-		}
-		Drawf.light(e.x, e.y, 15f, AstraPal.freezeBack, 0.6f * e.fout());
-	}),
+			e.scaled(60f, i -> {
+				Lines.stroke(6f * i.fout());
+				Lines.circle(e.x, e.y, 2f + i.fin() * 10);
+			});
+
+			Lines.stroke(3f * e.fout());
+			Angles.randLenVectors(e.id + 1, 5, 1f + (rad * 1.5f) * e.fin(), (x, y) -> {
+				Fill.poly(e.x + x, e.y + y, 5, rand.random(1f, 4f) * e.foutpowdown(), rand.random(0f, 180f));
+				Drawf.light(e.x, e.y, 20f, AstraPal.freezeMist, 0.5f * e.fout());
+			});
+
+			Draw.color(AstraPal.freezeMist, AstraPal.freezeFront, e.finpowdown());
+			Draw.alpha(rand.random(0.3f, 0.8f) * e.fout());
+			Angles.randLenVectors(e.id, 14, (rad * 1.2f) * e.finpow(), (x, y) -> {
+				Fill.circle(e.x + x, e.y + y, rand.random(3f, 6f) * e.foutpowdown());
+			});
+			Drawf.light(e.x, e.y, 4f, AstraPal.freezeBack, e.fout());
+		}),
+		snowFlake(AstraPal.freezeFront, AstraPal.freezeBack, 0.5f)
+	),
 
 	// TODO: Chemical Burn Effects need more testing. This is all just theory for now.
 	chemicalBurn = new Effect(35f, e -> {
@@ -767,11 +754,11 @@ public class AstraFx {
 		});
 
 		rand.setSeed(e.id);
-		tmp.trns(rand.random(360f), e.fin() * 10f * rand.random(0.3f, 0.8f));
+		vec.trns(rand.random(360f), e.fin() * 10f * rand.random(0.3f, 0.8f));
 
 		Draw.color(AstraPal.lightChemFire, AstraPal.darkChemFire, AstraPal.darkerChemFire, e.fin());
 		Draw.alpha(e.foutpowdown());
-		Fill.circle(e.x + tmp.x, e.y + tmp.y, 0.4f + rand.random(1f, 2f) * e.fout());
+		Fill.circle(e.x + vec.x, e.y + vec.y, 0.4f + rand.random(1f, 2f) * e.fout());
 		Drawf.light(e.x, e.y, 15f, AstraPal.lightChemFire, 0.8f * e.foutpowdown());
 	}).layer(Layer.bullet - 0.01f),
 
@@ -803,209 +790,63 @@ public class AstraFx {
 		});
 	});
 
-	// region MUZZLE FLARES
+	// region SHOOT SMOKE EFFECTS
 
-	/** See {@link #colorFlare(BasicBulletType, float)}. */
-	public static Effect colorFlare(BasicBulletType b) {
-		return colorFlare(b, 1f);
+	public static Effect rocketSmoke() {
+		return rocketSmoke(1f);
 	}
 
-	/** See {@link #colorFlare(BasicBulletType, float)}. */
-	public static Effect colorFlare(BasicBulletType b, float scale) {
-		return colorFlare(b.frontColor, b.backColor, scale);
+	public static Effect rocketSmoke(float scale) {
+		return rocketSmoke(16, scale);
 	}
 
-	/** See {@link #colorFlare(BasicBulletType, float)}. */
-	public static Effect colorFlare(Color lightColor, Color darkColor) {
-		return colorFlare(lightColor, darkColor, 1f);
-	}
-
-	/** Creates a single-color muzzle flare. */
-	public static Effect colorFlare(Color lightColor, Color darkColor, float scale) {
-		return new Effect(defLifetime + scale, e -> {
-			float width = (defWidth * scale) * e.fout();
-			Draw.color(lightColor, darkColor, e.fin());
-			Drawf.tri(e.x, e.y, width, (defLen * scale) * e.fout(), e.rotation);
-			Drawf.tri(e.x, e.y, width, (defBackLen * scale) * e.fout(), e.rotation + 180f);
-			Drawf.light(e.x, e.y, defLightRad, lightColor, 0.7f * e.fout());
-		});
-	}
-
-	/** See {@link #energyFlare(Color, Color, float)}. */
-	public static Effect energyFlare(BasicBulletType b, Color darkerColor) {
-		return energyFlare(b, darkerColor, 1f);
-	}
-
-	/** See {@link #energyFlare(Color, Color, float)}. */
-	public static Effect energyFlare(BasicBulletType b, Color darkerColor, float scale) {
-		return energyFlare(b.frontColor, b.backColor, darkerColor, scale);
-	}
-
-	/** See {@link #energyFlare(Color, Color, float)}. */
-	public static Effect energyFlare(Color lightColor, Color darkColor, Color darkerColor) {
-		return energyFlare(lightColor, darkColor, darkerColor, 1f);
-	}
-
-	/** Creates a muzzle flare with two colors. Mostly for energy weapons. */
-	public static Effect energyFlare(Color lightColor, Color darkColor, Color darkerColor, float scale) {
-		return new Effect((defLifetime + scale), e -> {
-			float w = (defWidth * scale) * e.fout();
-			Draw.color(darkColor, darkerColor, e.finpowdown());
-			Drawf.tri(e.x, e.y, w, (defLen * scale) * e.fout(), e.rotation);
-
-			Draw.color(lightColor, darkColor, e.finpowdown());
-			Drawf.tri(e.x, e.y, w, (7f * scale) * e.fout(), e.rotation);
-			Drawf.tri(e.x, e.y, w, (4f * scale) * e.fout(), e.rotation + 180f);
-			Drawf.light(e.x, e.y, defLightRad, darkColor, 0.7f * e.fout());
-		});
-	}
-
-	/** See {@link #triFlare(Color, Color, float)}. */
-	public static Effect triFlare(BasicBulletType b) {
-		return triFlare(b, 1f);
-	}
-
-	/** See {@link #triFlare(Color, Color, float)}. */
-	public static Effect triFlare(BasicBulletType b, float scale) {
-		return triFlare(b.frontColor, b.backColor, scale);
-	}
-
-	/** See {@link #triFlare(Color, Color, float)}. */
-	public static Effect triFlare(Color lightColor, Color darkColor) {
-		return triFlare(lightColor, darkColor, 1f);
-	}
-
-	/** Creates a muzzle flare with 3 points. */
-	public static Effect triFlare(Color lightColor, Color darkColor, float scale) {
-		return new Effect((defLifetime + scale), e -> {
-			Draw.color(darkColor, e.fout());
-			float w = (defWidth * scale) * e.fout();
-			for (int i : Mathf.signs) {
-				Drawf.tri(e.x, e.y, w, (9f * scale) * e.fout(), e.rotation + 45f * i);
+	public static Effect rocketSmoke(int smokeCount, float scale) {
+		return new Effect(70f, e -> {
+			rand.setSeed(e.id);
+			for (int i = 0; i < smokeCount; i++) {
+				vec.trns(e.rotation + rand.range(25f * scale), rand.random((40f * scale) * e.finpow()));
+				e.scaled(e.lifetime * rand.random(0.3f, 1f), c -> {
+					Draw.color(Pal.lightOrange, Color.gray, c.fin());
+					Fill.circle(e.x + vec.x, e.y + vec.y, 0.1f + (4f * scale) * c.fout());
+				});
 			}
-			Drawf.tri(e.x, e.y, w, (defLen * scale) * e.fout(), e.rotation);
-
-			Draw.color(lightColor);
-			Drawf.tri(e.x, e.y, w, (7f * scale) * e.fout(), e.rotation);
-			Drawf.tri(e.x, e.y, w, (5f * scale) * e.fout(), e.rotation + 180f);
-			Drawf.light(e.x, e.y, defLightRad, darkColor, 0.7f * e.fout());
-		});
-	}
-
-	/** See {@link #tFlare(Color, Color, Color, float)}. */
-	public static Effect tFlare(BasicBulletType b, Color darkerColor) { return tFlare(b, darkerColor, 1f); }
-
-	/** See {@link #tFlare(Color, Color, Color, float)}. */
-	public static Effect tFlare(BasicBulletType b, Color darkerColor, float scale) {
-		return tFlare(b.frontColor, b.backColor, darkerColor, scale);
-	}
-
-	/** See {@link #tFlare(Color, Color, Color, float)}. */
-	public static Effect tFlare(Color lightColor, Color darkColor, float scale) {
-		return tFlare(lightColor, darkColor, darkColor, scale);
-	}
-
-	/** See {@link #tFlare(Color, Color, Color, float)}. */
-	public static Effect tFlare(Color lightColor, Color darkColor, Color darkerColor) {
-		return tFlare(lightColor, darkColor, darkerColor, 1f);
-	}
-
-	/** Make T-shaped muzzle flares. */
-	public static Effect tFlare(Color lightColor, Color darkColor, Color darkerColor, float scale) {
-		return new Effect((defLifetime + scale), e -> {
-			float w = (5f * scale) * e.fout();
-			Draw.color(darkColor, darkerColor, e.finpowdown());
-			for (int i : Mathf.signs) {
-				Drawf.tri(e.x, e.y, w, (8f * scale) * e.foutpowdown(), e.rotation + 90f * i);
+			for (int i = 0; i < smokeCount; i++) {
+				vec.trns((e.rotation + 180f) + rand.range(15f * scale), rand.random((25f * scale) * e.finpow()));
+				e.scaled(e.lifetime * rand.random(0.3f, 1f), c -> {
+					Draw.color(Pal.lightOrange, Color.gray, c.fin());
+					Fill.circle(e.x + vec.x, e.y + vec.y, 0.1f +(4f * scale) * c.fout());
+				});
 			}
-			Drawf.tri(e.x, e.y, w, (20f * scale) * e.fout(), e.rotation);
-			Draw.color(lightColor, darkColor, e.finpowdown());
-			Drawf.tri(e.x, e.y, w, (10f * scale) * e.fout(), e.rotation);
-			Drawf.tri(e.x, e.y, w, (5f * scale) * e.fout(), e.rotation + 180f);
-
-			Drawf.light(e.x, e.y, defLightRad, darkColor, 0.7f * e.fout());
-		});
+		}).followParent(false);
 	}
 
-	/** See {@link #starFlare(Color, Color, float)}. */
-	public static Effect starFlare(BasicBulletType b) { return starFlare(b.frontColor, b.backColor); }
-
-	/** See {@link #starFlare(Color, Color, int, float, float)}. */
-	public static Effect starFlare(BasicBulletType b, int points, float scale) {
-		return starFlare(b.frontColor, b.backColor, points);
+	public static Effect hoverTrail() {
+		return hoverTrail(7f, 22f);
 	}
 
-	/** See {@link #starFlare(Color, Color, int, float, float)}. */
-	public static Effect starFlare(BasicBulletType b, float scale) {
-		return starFlare(b.frontColor, b.backColor, scale);
-	}
-
-	/** See {@link #starFlare(Color, Color, int, float, float)}. */
-	public static Effect starFlare(BasicBulletType b, int points, float scale, float lifetime) {
-		return starFlare(b.frontColor, b.frontColor, points, scale, lifetime);
-	}
-
-	/** See {@link #starFlare(Color, Color, int, float, float)}. */
-	public static Effect starFlare(Color lightColor, Color darkColor) {
-		return starFlare(lightColor, darkColor, defaultStarPoints, 1f, defaultStarLifetime);
-	}
-
-	/** See {@link #starFlare(Color, Color, int, float, float)}. */
-	public static Effect starFlare(Color lightColor, Color darkColor, int points) {
-		return starFlare(lightColor, darkColor, points, 1f, defaultStarLifetime);
-	}
-
-	/** See {@link #starFlare(Color, Color, int, float, float)}. */
-	public static Effect starFlare(Color lightColor, Color darkColor, float scale) {
-		return starFlare(lightColor, darkColor, defaultStarPoints, scale, defaultStarLifetime);
-	}
-
-	/** See {@link #starFlare(Color, Color, int, float, float)}. */
-	public static Effect starFlare(Color lightColor, Color darkColor, int points, float scale) {
-		return starFlare(lightColor, darkColor, points, scale, defaultStarLifetime);
-	}
-
-	/** Make star-shaped flares. Customizable point count, height, width, and lifetime. default length 16f, 8f; width */
-	public static Effect starFlare(Color lightColor, Color darkColor, int points, float scale, float lifetime) {
+	public static Effect hoverTrail(float rad, float lifetime) {
 		return new Effect(lifetime, e -> {
-			float w = 6f * scale;
-			Draw.color(darkColor);
-			for(int i = 0; i < points; i++){
-				float angle = i * 360f / points + e.rotation;
-				Drawf.tri(e.x , e.y, w, (16f * scale) * e.fout(), angle + 180f);
-			}
-			Draw.color(lightColor);
-			for(int i = 0; i < points; i++){
-				float angle = i * 360f / points + e.rotation;
-				Drawf.tri(e.x , e.y, w, (8f * scale) * e.fout(), angle + 180f);
-			}
-			Drawf.light(e.x, e.y, defLightRad, lightColor, e.fout());
-		});
+			if (!(e.data instanceof Unit unit)) return;
+
+			Draw.color(e.color);
+			Lines.stroke((rad * 0.3f) * e.fout());
+			Lines.poly(e.x, e.y, 4, 2f + (rad - 2f) * e.fin(), unit.rotation);
+			Drawf.light(e.x, e.y, 5f, e.color, 0.8f * e.fout());
+		}).layer(Layer.groundUnit - 1f).followParent(false).rotWithParent(false);
 	}
 
-	/** See {@link #teamFlare(float)}. */
-	public static Effect teamFlare() { return teamFlare(1f); }
+	public static Effect electroTrail() {
+		return new Effect(20f, e -> {
+			Draw.color(Color.white, e.color, e.fin());
+			Lines.stroke(0.6f + e.fout() * 1.7f);
+			rand.setSeed(e.id);
 
-	/** Team-colored energyFlare */
-	public static Effect teamFlare(float scale) {
-		return new Effect((defLifetime + scale), e -> {
-			Color lightColor = e.color, darkColor = e.color, darkerColor = e.color;
-			if (e.data instanceof Teamc t) {
-				Team team = t.team();
-				lightColor = team.palette[0];
-				darkColor = team.palette[1];
-				darkerColor = team.palette[2];
-			};
-			float w = (defWidth * scale) * e.fout();
-
-			Draw.color(darkColor, darkerColor, e.finpowdown());
-			Drawf.tri(e.x, e.y, w, (defLen * scale) * e.fout(), e.rotation);
-
-			Draw.color(lightColor, darkColor, e.finpowdown());
-			Drawf.tri(e.x, e.y, w, (7f * scale) * e.fout(), e.rotation);
-			Drawf.tri(e.x, e.y, w, (4f * scale) * e.fout(), e.rotation + 180f);
-			Drawf.light(e.x, e.y, defLightRad, darkColor, 0.7f * e.fout());
-		});
+			for(int i = 0; i < 2; i++){
+				float rot = e.rotation + rand.range(15f) + 180f;
+				vec.trns(rot, rand.random(e.fin() * 45f));
+				Lines.lineAngle(e.x + vec.x, e.y + vec.y, rot, e.fout() * rand.random(3f, 12f) + 1.5f);
+			}
+		}).layer(Layer.flyingUnitLow - 1f);
 	}
 
 	// region EXPLOSION EFFECTS
@@ -1013,7 +854,7 @@ public class AstraFx {
 	// TODO make dynamicExplosion default values scale to splashDamageRadius
 	/** See {@link #dynamicExplosion(Color, Color, float, float, float, int, int, boolean)}. */
 	public static Effect dynamicExplosion(BasicBulletType b) {
-		return dynamicExplosion(b, defBitDensity, b.splashDamageRadius <= 20f ? 5 : 10);
+		return dynamicExplosion(b, (int)(10 + b.splashDamageRadius / 10f), (int)(10 + b.splashDamageRadius / 10f));
 	}
 
 	/** See {@link #dynamicExplosion(Color, Color, float, float, float, int, int, boolean)}. */
@@ -1028,28 +869,29 @@ public class AstraFx {
 
 	/** See {@link #dynamicExplosion(Color, Color, float, float, float, int, int, boolean)}. */
 	public static Effect dynamicExplosion(Color lightColor, Color darkColor, float rad, boolean squareBits) {
-		return dynamicExplosion(lightColor, darkColor, rad, defBitDensity, rad <= 20f ? 5 : 12, squareBits);
+		return dynamicExplosion(lightColor, darkColor, rad, (int)(10 + rad / 10f), (int)(10 + rad / 10f), squareBits);
 	}
 
 	/** See {@link #dynamicExplosion(Color, Color, float, float, float, int, int, boolean)}. */
 	public static Effect dynamicExplosion(Color lightColor, Color darkColor, float rad, int bitDensity, int smokeDensity, boolean squareBits) {
-		return dynamicExplosion(lightColor, darkColor, rad, explosionLifetime, defCircleSize, bitDensity, smokeDensity, squareBits);
+		return dynamicExplosion(lightColor, darkColor, rad, EXPLOSION_LIFETIME, bitDensity, smokeDensity, squareBits);
 	}
 
-	/** Scales to bullet splash radius.
+	/** Standard dynamicExplosion(). Scales to bullet splash radius.
 	 * @param circleSize - used for wave stroke and smoke size.
 	 * @param bitDensity - amount of sparks/squares.
 	 * @param smokeDensity - amount of smoke particles.
 	 * @param squareBits - if true then bits are squares, otherwise sparks.
 	 * */
-	public static Effect dynamicExplosion(Color lightColor, Color darkColor, float rad, float lifetime, float circleSize, int bitDensity, int smokeDensity, boolean squareBits) {
+	public static Effect dynamicExplosion(Color lightColor, Color darkColor, float rad, float lifetime, int bitDensity, int smokeDensity, boolean squareBits) {
 		return new Effect(lifetime, e -> {
 			boolean cond = rad >= 40f;
+			float circleSize = cond ? (8f +  (rad / 20f)) : 8f;
 			if (smokeDensity > 0) {
 				rand.setSeed(e.id);
 				Draw.color(Color.gray);
 				Angles.randLenVectors(e.id, smokeDensity, (rad * 1.2f) * e.finpow(), (x, y) -> {
-					Fill.circle(e.x + x, e.y + y, rand.random(circleSize, circleSize * 2f) * e.fout());
+					Fill.circle(e.x + x, e.y + y, rand.random(circleSize, circleSize * 1.5f) * e.fout());
 				});
 			}
 
@@ -1057,14 +899,14 @@ public class AstraFx {
 			e.scaled(bitLife, c -> {
 				if (squareBits) {
 					rand.setSeed(c.id);
-					Draw.color(lightColor, darkColor, c.fin());
-					Angles.randLenVectors(c.id + 1, bitDensity, 1f + (rad * 1.5f) * c.fin(), (x, y) -> {
+					Draw.color(lightColor, darkColor, c.finpowdown());
+					Angles.randLenVectors(c.id + 1, bitDensity, 1f + (rad * 1.3f) * c.fin(), (x, y) -> {
 						Fill.square(c.x + x, c.y + y, rand.random(4f, 7f) * c.fout(), rand.random(0f, 180f));
 						Drawf.light(c.x, c.y, 15f, lightColor, 0.6f * c.fout());
 					});
 				} else {
-					Draw.color(lightColor, darkColor, c.fin());
-					Lines.stroke(3f * c.fout());
+					Draw.color(lightColor, darkColor, c.finpowdown());
+					Lines.stroke((3f + (cond ? rad / 30f : 0f)) * c.fout());
 					Angles.randLenVectors(c.id + 1, bitDensity, 1f + (rad * 1.5f) * c.fin(), (x, y) -> {
 						Lines.lineAngle(c.x + x, c.y + y, Mathf.angle(x, y), 8f * c.fout());
 						Drawf.light(c.x, c.y, 15f, lightColor, 0.6f * c.fout());
@@ -1078,6 +920,13 @@ public class AstraFx {
 				Lines.stroke(circleSize * i.fout());
 				Lines.circle(e.x, e.y, 2f + rad * i.fin());
 			});
+			if (cond) {
+				e.scaled(waveLife, i -> {
+					Draw.color(lightColor, darkColor, i.fin());
+					Lines.stroke((circleSize * 0.75f) * i.fout());
+					Lines.circle(e.x, e.y, 2f + (rad / 2f) * i.fin());
+				});
+			}
 		});
 	}
 
@@ -1152,67 +1001,31 @@ public class AstraFx {
 
 	// region TURRET SHOOT EFFECTS
 
-	/** Railgun bolt pierce effect.
-	 * @param boltWaveWidth - side triangle width.
-	 * @param boltWaveLen - side triangle length.
-	 * @param waveSize - shockwave size.
-	 * */
-	// TODO: remake railgun bolt pierce
-	public static Effect boltPierce(BasicBulletType bolt, float boltWaveWidth, float boltWaveLen, float waveSize , int sparkCount) {
-		return new Effect(24f, e -> {
-			e.scaled(10f, b -> {
-				Draw.color(bolt.frontColor, b.fin());
-				Lines.stroke(b.fout() * 3f + 0.2f);
-				Lines.circle(b.x, b.y, b.fin() * waveSize);
-			});
-
-			Draw.color(bolt.backColor);
-			for (int i : Mathf.signs) {
-				Drawf.tri(e.x, e.y, boltWaveWidth * e.fout(), boltWaveLen, e.rotation + 90f * i);
-			}
-
-			Draw.color(bolt.frontColor, e.color, e.fin());
-			Lines.stroke(e.fout() * 1.3f + 0.7f);
-			Angles.randLenVectors(e.id, sparkCount, 41f * e.fin(), e.rotation, 10f, (x, y) -> {
-				Lines.lineAngle(e.x + x, e.y + y, Mathf.angle(x, y), 0.5f + 10f * e.fslope());
-			});
-		});
-	}
-
-	/** See {@link #railgunShoot(BasicBulletType, float, float, float, float)}. */
-	// TODO: Remake railgunShoot
-	public static Effect railgunShoot(BasicBulletType bolt, float width, float len) {
-		return railgunShoot(bolt, width, len, width, len);
-	}
-
-	public static Effect railgunShoot(BasicBulletType bolt, float widthSide, float lenSide, float widthFront, float lenFront) {
-		return new Effect(24f, e -> {
-			e.scaled(24f, b -> {
-				Draw.color(bolt.frontColor, bolt.backColor, e.fin());
+	/** See {@link #railgunShoot(BasicBulletType)}. */
+	public static Effect railgunShoot(BasicBulletType b) {
+		return new MultiEffect(
+			new Effect(24f, e -> {
+				Draw.color(b.frontColor, b.backColor, e.fin());
 				Lines.stroke(0.7f + 1.3f * e.fout());
 				Angles.randLenVectors(e.id, 10, 41f * e.fin(), e.rotation, 10f, (x, y) -> {
-					Lines.lineAngle(e.x + x, e.y + y, Mathf.angle(x, y), 0.5f + 16f * e.fslope());
+					Lines.lineAngle(e.x + x, e.y + y, Mathf.angle(x, y), 0.5f + 16f * e.foutpowdown());
 				});
-			});
 
-			Draw.color(bolt.backColor);
-			for (int i : Mathf.signs) {
-				Drawf.tri(e.x, e.y, widthSide * e.fout(), lenSide, e.rotation + 40f * i);
-			}
+				Draw.color(b.frontColor);
+				Lines.stroke(e.fout());
+				Angles.randLenVectors(e.id, 10, 55f * e.fin(), e.rotation, 7f, (x, y) -> {
+					Lines.lineAngle(e.x + x, e.y + y, Mathf.angle(x, y), 0.5f + 18f * e.fout());
+				});
 
-			Draw.color(bolt.frontColor);
-			for (int i : Mathf.signs) {
-				Drawf.tri(e.x, e.y, widthFront * e.fout(), lenFront, e.rotation + 20f * i);
-				Drawf.tri(e.x, e.y, widthFront, (lenFront * 0.4f) * e.fout(), e.rotation + 180f);
-			}
-
-			e.scaled(10f, b -> {
-				Draw.color(bolt.frontColor, bolt.backColor, e.fin());
-				Lines.stroke(0.2f + 2f * b.fout());
-				Lines.circle(b.x, b.y, 30f * b.fin());
-			});
-			Drawf.light(e.x, e.y, 20f, bolt.backColor, 0.9f * e.fout());
-		});
+				e.scaled(10f, c -> {
+					Draw.color(b.frontColor, b.backColor, e.fin());
+					Lines.stroke(0.2f + 2f * c.fout());
+					Lines.circle(c.x, c.y, 30f * c.fin());
+				});
+				Drawf.light(e.x, e.y, 20f, b.backColor, 0.9f * e.fout());
+			}),
+			serratedFlare(b.frontColor, b.backColor)
+		);
 	}
 
 	/** See {@link #mortarShoot(BasicBulletType, int, int, float, float)}. */
@@ -1221,11 +1034,11 @@ public class AstraFx {
 	}
 
 
-	public static Effect mortarShoot(BasicBulletType b, float colorFlareScale) {
-		return mortarShoot(b, 16, 7, 22f, colorFlareScale);
+	public static Effect mortarShoot(BasicBulletType b, float flareScale) {
+		return mortarShoot(b, 16, 7, 22f, flareScale);
 	}
 
-	public static Effect mortarShoot(BasicBulletType b, int smokeDensity, int squareDensity, float smokeRange, float colorFlareScale) {
+	public static Effect mortarShoot(BasicBulletType b, int smokeDensity, int squareDensity, float smokeRange, float flareScale) {
 		return new MultiEffect(
 			new Effect(35f, e -> {
 				Draw.color(Pal.lightOrange, Color.gray, e.fin());
@@ -1246,7 +1059,7 @@ public class AstraFx {
 					Lines.circle(e.x, e.y, 18f * c.fin());
 				});
 			}),
-			colorFlare(b.frontColor, b.backColor, colorFlareScale)
+			colorFlare(b.frontColor, b.backColor, flareScale)
 		);
 	}
 
@@ -1254,7 +1067,7 @@ public class AstraFx {
 	public static Effect boltTurretShoot(BasicBulletType b) { return boltTurretShoot(b, 1f); }
 
 	/** See {@link #boltTurretShoot(BasicBulletType, boolean, boolean, boolean)}. */
-	public static Effect boltTurretShoot(BasicBulletType b, float colorFlareScale) { return boltTurretShoot(b, false, false, colorFlareScale); }
+	public static Effect boltTurretShoot(BasicBulletType b, float flareScale) { return boltTurretShoot(b, false, false, flareScale); }
 
 	/** See {@link #boltTurretShoot(BasicBulletType, boolean, boolean, boolean)}. */
 	public static Effect boltTurretShoot(BasicBulletType b, boolean withFire, boolean withShockwave) { return boltTurretShoot(b, withFire, withShockwave, 1f); }
@@ -1262,9 +1075,9 @@ public class AstraFx {
 	/** Shoot effect for Bolt.
 	 * @param withFire - enable fire shoot effect.
 	 * @param withShockwave - enable shockwave effect on shoot.
-	 * @param colorFlareScale - colorFlare() size
+	 * @param flareScale - colorFlare() size
 	 * */
-	public static Effect boltTurretShoot(BasicBulletType b, boolean withFire, boolean withShockwave, float colorFlareScale) {
+	public static Effect boltTurretShoot(BasicBulletType b, boolean withFire, boolean withShockwave, float flareScale) {
 		return new MultiEffect(
 			new Effect(25f, e -> {
 				boolean specialEffects = withFire || (b.fragBullet != null);
@@ -1303,7 +1116,7 @@ public class AstraFx {
 					});
 				}
 			}),
-			colorFlare(b.frontColor, b.backColor, colorFlareScale)
+			colorFlare(b.frontColor, b.backColor, flareScale)
 		);
 	}
 
@@ -1331,6 +1144,79 @@ public class AstraFx {
 				});
 				Drawf.light(e.x, e.y, 20f, b.frontColor, 0.6f * e.fout());
 			}
+		});
+	}
+
+	/** Railgun bolt pierce effect.
+	 * @param scale - overall size multiplier.
+	 * @param lenScale - triangle length scale.
+	 * @param sparks - amount of sparks.
+	 * AstraFx.boltPierce(b, 8f, 13f, 20f, 9)
+	 * */
+	// TODO: remake railgun bolt pierce
+	public static Effect boltPierce(BasicBulletType b, float scale, float lenScale, int sparks) {
+		return new Effect(24f, e -> {
+			e.scaled(10f, c -> {
+				Draw.color(b.frontColor, c.fin());
+				Lines.stroke(0.2f + 3f * c.fout());
+				Lines.circle(c.x, c.y, (20f * scale) * c.fin());
+			});
+
+			Draw.color(b.backColor);
+			for (int i : Mathf.signs) {
+				Drawf.tri(e.x, e.y, (5f * scale) * e.fout(), ((18f * lenScale) * scale) * e.foutpowdown(), e.rotation + 90f * i);
+			}
+
+			Draw.color(b.frontColor, e.color, e.fin());
+			Lines.stroke(0.7f + 1.3f * e.fout());
+			Angles.randLenVectors(e.id, sparks, (50f * scale) * e.fin(), e.rotation, (16f * scale), (x, y) -> {
+				Lines.lineAngle(e.x + x, e.y + y, Mathf.angle(x, y), 0.5f + 10f * e.fslope());
+			});
+		});
+	}
+
+	public static Effect snowFlake(Color lightColor, Color darkColor) {
+		return snowFlake(lightColor, darkColor, 1f);
+	}
+
+	public static Effect snowFlake(Color lightColor, Color darkColor, float scale) {
+		return snowFlake(lightColor, darkColor, scale, 100f);
+	}
+
+	public static Effect snowFlake(Color lightColor, Color darkColor, float scale, float lifetime) {
+		return new Effect(lifetime, e -> {
+			float fade = e.foutpowdown();
+			float w = (5f * scale) * fade;
+			Vec2 vec2 = new Vec2();
+
+			Draw.color(darkColor);
+			Lines.stroke((2.5f * scale) * fade);
+			Fill.poly(e.x, e.y, 6, (8f * scale) * fade, e.rotation);
+			for (int i = 0; i < 6; i++) {
+				float angle = i * 360f / 6 + e.rotation;
+
+				for (int s : Mathf.signs) {
+					for (int f = 0; f < 2; f++) {
+						vec.trns(angle, ((15f + (5f * f)) * scale) * fade);
+						Drawf.tri(e.x + vec.x, e.y + vec.y, (4f * scale) * fade,((13f - (5f * f)) * scale) * fade, angle + 60f * s);
+					}
+				}
+				for (int s : Mathf.signs) {
+					vec.trns(angle, (25f * scale) * fade);
+					Drawf.tri(e.x + vec.x, e.y + vec.y, w, (8f * scale) * fade, angle + 90f + s * 90f);
+				}
+			}
+
+			Lines.poly(e.x, e.y, 6, (15f * scale) * fade,  e.rotation);
+
+			Draw.color(lightColor);
+			for (int i = 0; i < 6; i++) {
+				float angle = i * 360f / 6 + e.rotation;
+				vec.trns(angle, (8f * scale) * fade);
+				Drawf.tri(e.x + vec.x, e.y + vec.y, (4f * scale) * fade, (30f * scale) * fade, angle);
+				Drawf.tri(e.x + vec.x, e.y + vec.y, (4f * scale) * fade, (8f * scale) * fade, angle + 180f);
+			}
+			Drawf.light(e.x, e.y, 1f, lightColor, e.fout());
 		});
 	}
 }

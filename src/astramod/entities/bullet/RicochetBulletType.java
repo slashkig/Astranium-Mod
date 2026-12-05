@@ -1,5 +1,6 @@
 package astramod.entities.bullet;
 
+import astramod.content.AstraFlareFx;
 import mindustry.entities.bullet.*;
 import mindustry.gen.Bullet;
 import astramod.content.AstraFx;
@@ -15,7 +16,7 @@ public class RicochetBulletType extends BasicBulletType {
 
 	public RicochetBulletType(float speed, float damage) {
 		this(speed, damage, "astramod-ricochet");
-		despawnEffect = AstraFx.starFlare(this, 0.7f);
+		despawnEffect = AstraFlareFx.crossFlare(this, 0.7f);
 	}
 
 	public RicochetBulletType(RicochetBulletType parent) {

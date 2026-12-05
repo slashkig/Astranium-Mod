@@ -16,8 +16,6 @@ public class BoltBulletType extends BasicBulletType {
 		pierce = true;
 		pierceBuilding = true;
 		impact = true;
-		hitEffect = AstraFx.boltPierce(this, 8f, 13f, 20f, 9);
-		shootEffect = AstraFx.railgunShoot(this, 7f, 12f, 12f, 20f);
 	}
 
 	public BoltBulletType(float speed, float damage) {
@@ -26,13 +24,6 @@ public class BoltBulletType extends BasicBulletType {
 		width = 5f;
 		hitSize = 6f;
 		trailWidth = 1f;
-	}
-
-	public void setColor(Color light, Color dark) {
-		frontColor = light;
-		backColor = dark;
-		hitColor = trailColor = dark;
-		despawnEffect = AstraFx.dynamicBurst(light, dark, 1);
 	}
 
 	@Override public void hitEntity(Bullet b, Hitboxc entity, float health) {

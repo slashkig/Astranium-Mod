@@ -4233,7 +4233,8 @@ public class AstraBlocks {
 					knockback = 10f;
 
 					trailLength = 7;
-					setColor(AstraPal.ironFront, AstraPal.ironBack);
+					frontColor = AstraPal.ironFront;
+					backColor = AstraPal.ironBack;
 				}},
 				AstraItems.magnetite, new BoltBulletType(12f, 220) {{
 					height = 18f;
@@ -4244,7 +4245,8 @@ public class AstraBlocks {
 					knockback = 12f;
 
 					trailLength = 8;
-					setColor(AstraPal.magnetFront, AstraPal.magnetBack);
+					frontColor = AstraPal.magnetFront;
+					backColor = AstraPal.magnetBack;
 				}},
 				AstraItems.steel, new BoltBulletType(10f, 320) {{
 					height = 20f;
@@ -4257,7 +4259,8 @@ public class AstraBlocks {
 
 					trailWidth = 1.2f;
 					trailLength = 8;
-					setColor(AstraPal.steelFront, AstraPal.steelBack);
+					frontColor = AstraPal.steelFront;
+					backColor = AstraPal.steelBack;
 				}},
 				AstraItems.neodymium, new BoltBulletType(12f, 300) {{
 					height = 19f;
@@ -4270,7 +4273,8 @@ public class AstraBlocks {
 
 					trailWidth = 1.2f;
 					trailLength = 9;
-					setColor(AstraPal.neoFront, AstraPal.neoBack);
+					frontColor = AstraPal.neoFront;
+					backColor = AstraPal.neoBack;
 				}}
 			);
 
@@ -4301,6 +4305,7 @@ public class AstraBlocks {
 			shootSound = Sounds.shootSmite;
 
 			limitRange();
+			railgunShootFx();
 		}};
 
 		// region UNITS

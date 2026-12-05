@@ -64,7 +64,7 @@ public class AstraItemTurret extends ItemTurret {
 	public void colorFx(float shootScale) {
 		ammoTypes.forEach(e -> {
 			if (e.value instanceof BasicBulletType b && (b.hitEffect == Fx.hitBulletSmall || b.hitEffect == Fx.flakExplosion)) {
-				b.shootEffect = AstraFx.colorFlare(b, shootScale);
+				b.shootEffect = AstraFlareFx.colorFlare(b, shootScale);
 				b.hitColor = b.backColor;
 				b.hitEffect = b.despawnEffect = AstraFx.hitColor(b);
 			}
@@ -81,6 +81,20 @@ public class AstraItemTurret extends ItemTurret {
 				if (b.shootEffect == Fx.shootBig) b.shootEffect = AstraFx.mortarShoot(b, shootScale);
 				if (b.hitEffect == Fx.flakExplosion) b.hitEffect = AstraFx.dynamicExplosion(b);
 				if (b.despawnEffect == Fx.hitBulletSmall) b.despawnEffect = AstraFx.hitColor(b);
+			}
+		});
+	}
+	public void railgunShootFx() {
+		railgunShootFx(1f);
+	}
+
+	public void railgunShootFx(float hitScale) {
+		ammoTypes.forEach(e -> {
+			if (e.value instanceof BasicBulletType b) {
+				b.shootEffect = AstraFx.railgunShoot(b);
+				b.hitColor = b.backColor;
+				b.hitEffect = AstraFx.boltPierce(b, hitScale, 1, 9);
+				b.despawnEffect = AstraFx.dynamicBurst(b, hitScale);
 			}
 		});
 	}
