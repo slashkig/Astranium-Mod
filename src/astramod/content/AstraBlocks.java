@@ -3603,7 +3603,7 @@ public class AstraBlocks {
 			scaledHealth = 120f;
 			size = 2;
 			range = 19f * tilesize;
-			fogRadiusMultiplier = 0.5f;
+			fogRadiusMultiplier = 0.25f;
 			reload = 30f;
 
 			targetAir = false;
@@ -3691,7 +3691,7 @@ public class AstraBlocks {
 			scaledHealth = 150f;
 			size = 2;
 			range = 28f * tilesize;
-			fogRadiusMultiplier = 0.4f;
+			fogRadiusMultiplier = 0.2f;
 			reload = 30f;
 			shoot = new ShootAlternate(6.5f) {{ shots = 2; shotDelay = 4f; }};
 			consumeAmmoOnce = false;
@@ -3771,7 +3771,7 @@ public class AstraBlocks {
 			armor = 3;
 			size = 2;
 			range = 10f * tilesize;
-			fogRadiusMultiplier = 0.5f;
+			fogRadiusMultiplier = 0.35f;
 			reload = 3f;
 			maxAmmo = 80;
 
@@ -3906,7 +3906,7 @@ public class AstraBlocks {
 			size = 3;
 			minRange = 8f * tilesize;
 			range = 32f * tilesize;
-			fogRadiusMultiplier = 0.6f;
+			fogRadiusMultiplier = 0.2f;
 			reload = 100f;
 			maxAmmo = 20;
 			consumeAmmoOnce = false;
@@ -4069,7 +4069,7 @@ public class AstraBlocks {
 			armor = 3;
 			size = 3;
 			range = 22f * tilesize;
-			fogRadiusMultiplier = 0.45f;
+			fogRadiusMultiplier = 0.25f;
 			reload = 8f;
 			maxAmmo = 40;
 			shoot = new ShootAlternate(10f);
@@ -4197,7 +4197,7 @@ public class AstraBlocks {
 			size = 3;
 			range = 18.5f * tilesize;
 			reload = 3f;
-			fogRadiusMultiplier = 0.4f;
+			fogRadiusMultiplier = 0.2f;
 			shoot = new ShootAlternate(4f);
 			shoot.shots = 4;
 			liquidCapacity = 100f;
@@ -4278,7 +4278,7 @@ public class AstraBlocks {
 			armor = 4;
 			size = 3;
 			range = 27.5f * tilesize;
-			fogRadiusMultiplier = 0.4f;
+			fogRadiusMultiplier = 0.2f;
 			reload = 120f;
 			maxAmmo = 12;
 
