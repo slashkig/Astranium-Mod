@@ -12,7 +12,6 @@ import mindustry.entities.*;
 import mindustry.entities.bullet.*;
 import mindustry.gen.*;
 import astramod.graphics.*;
-import static astramod.content.AstraFlareFx.*;
 
 public class AstraFx {
 	public static final Rand rand = new Rand();
@@ -101,7 +100,7 @@ public class AstraFx {
 				Drawf.light(e.x, e.y, e.finpow() * 3f, Pal.lightFlame, e.foutpow() + 0.4f);
 			});
 		}),
-		energyFlare(Pal.lightFlame, Pal.darkFlame, Pal.darkFlame, 0.7f)
+		FlareFx.energyFlare(Pal.lightFlame, Pal.darkFlame, Pal.darkFlame, 0.7f)
 	),
 
 	emberPyraFlame = new MultiEffect(
@@ -115,7 +114,7 @@ public class AstraFx {
 				Drawf.light(e.x, e.y, e.fin() * 6f, Pal.lightPyraFlame, e.fout() + 0.8f);
 			});
 		}),
-		energyFlare(Pal.lightPyraFlame, Pal.darkPyraFlame, Pal.darkFlame, 1f)
+		FlareFx.energyFlare(Pal.lightPyraFlame, Pal.darkPyraFlame, Pal.darkFlame, 1f)
 	),
 
 	// TODO: Give a Status Effect Fx a makeover.
@@ -301,7 +300,7 @@ public class AstraFx {
 			Lines.stroke(0.5f + e.fout());
 			Lines.circle(e.x, e.y, e.fin() * 5f);
 		}),
-		energyFlare(AstraPal.crystalFront, AstraPal.crystalBack, AstraPal.crystalDark)
+		FlareFx.energyFlare(AstraPal.crystalFront, AstraPal.crystalBack, AstraPal.crystalDark)
 	),
 
 	saiphCharge = new Effect(30f, e -> {
@@ -328,7 +327,7 @@ public class AstraFx {
 			Lines.stroke(0.2f + 2f * e.fout());
 			Lines.circle(e.x, e.y, 22f * e.fin());
 		}),
-		tFlare(AstraPal.crystalBright, AstraPal.crystalFront, AstraPal.crystalDark, 2f)
+		FlareFx.tFlare(AstraPal.crystalBright, AstraPal.crystalFront, AstraPal.crystalDark, 2f)
 	),
 
 	hitLiquid = new Effect(16, e -> {
@@ -399,7 +398,7 @@ public class AstraFx {
 				Lines.circle(e.x, e.y, 2f + i.fin() * rad);
 			});
 		}),
-		crossFlare(Pal.blastAmmoFront, Pal.blastAmmoBack, 1.5f, 25f)
+		FlareFx.crossFlare(Pal.blastAmmoFront, Pal.blastAmmoBack, 1.5f, 25f)
 	),
 
 	giantMine = new Effect(60f, e -> {
@@ -565,7 +564,7 @@ public class AstraFx {
 				Drawf.light(e.x, e.y, 3f, Pal.lightFlame, 0.8f + e.fout());
 			});
 		}),
-		energyFlare(Pal.lightPyraFlame, Pal.darkPyraFlame, Pal.darkFlame)
+		FlareFx.energyFlare(Pal.lightPyraFlame, Pal.darkPyraFlame, Pal.darkFlame)
 	),
 
 	fireShootLarge = new MultiEffect(
@@ -581,7 +580,7 @@ public class AstraFx {
 				Drawf.light(e.x, e.y, 3f, Pal.lightFlame, 0.8f + e.fout());
 			});
 		}),
-		energyFlare(Pal.lightPyraFlame, Pal.darkPyraFlame, Pal.darkFlame)
+		FlareFx.energyFlare(Pal.lightPyraFlame, Pal.darkPyraFlame, Pal.darkFlame)
 	),
 
 	fireBulletTrailSmall = new Effect(25f, e -> {
@@ -724,7 +723,7 @@ public class AstraFx {
 				Drawf.light(e.x, e.y, 3f, AstraPal.lightChemFire, 0.8f + e.fout());
 			});
 		}),
-		energyFlare(AstraPal.lightChemFire, AstraPal.darkChemFire, AstraPal.darkerChemFire)
+		FlareFx.energyFlare(AstraPal.lightChemFire, AstraPal.darkChemFire, AstraPal.darkerChemFire)
 	),
 
 	chemicalBurnShootLarge = new MultiEffect(
@@ -740,7 +739,7 @@ public class AstraFx {
 				Drawf.light(e.x, e.y, 3f, AstraPal.lightChemFire, 0.8f + e.fout());
 			});
 		}),
-		energyFlare(AstraPal.lightChemFire, AstraPal.darkChemFire, AstraPal.darkerChemFire)
+		FlareFx.energyFlare(AstraPal.lightChemFire, AstraPal.darkChemFire, AstraPal.darkerChemFire)
 	),
 
 	chemicalBurnTrail = new Effect(25f, e -> {
@@ -1024,7 +1023,7 @@ public class AstraFx {
 				});
 				Drawf.light(e.x, e.y, 20f, b.backColor, 0.9f * e.fout());
 			}),
-			serratedFlare(b.frontColor, b.backColor)
+			FlareFx.serratedFlare(b.frontColor, b.backColor)
 		);
 	}
 
@@ -1059,7 +1058,7 @@ public class AstraFx {
 					Lines.circle(e.x, e.y, 18f * c.fin());
 				});
 			}),
-			colorFlare(b.frontColor, b.backColor, flareScale)
+			FlareFx.colorFlare(b.frontColor, b.backColor, flareScale)
 		);
 	}
 
@@ -1116,7 +1115,7 @@ public class AstraFx {
 					});
 				}
 			}),
-			colorFlare(b.frontColor, b.backColor, flareScale)
+			FlareFx.colorFlare(b.frontColor, b.backColor, flareScale)
 		);
 	}
 
@@ -1187,7 +1186,6 @@ public class AstraFx {
 		return new Effect(lifetime, e -> {
 			float fade = e.foutpowdown();
 			float w = (5f * scale) * fade;
-			Vec2 vec2 = new Vec2();
 
 			Draw.color(darkColor);
 			Lines.stroke((2.5f * scale) * fade);

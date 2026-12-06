@@ -569,7 +569,7 @@ public class AstraUnitTypes {
 					range = 60f;
 					collidesGround = false;
 
-					shootEffect = AstraFlareFx.colorFlare(this);
+					shootEffect = FlareFx.colorFlare(this);
 				}};
 			}});
 		}};
@@ -766,7 +766,7 @@ public class AstraUnitTypes {
 
 					frontColor = AstraPal.missileOrange;
 					backColor = trailColor = AstraPal.missileOrangeBack;
-					shootEffect = new MultiEffect(AstraFx.rocketSmoke(0.8f), AstraFlareFx.triFlare(this, 1.5f));
+					shootEffect = new MultiEffect(AstraFx.rocketSmoke(0.8f), FlareFx.triFlare(this, 1.5f));
 					smokeEffect = Fx.none;
 					hitEffect = AstraFx.dynamicExplosion(this, 7, 6);
 					trailChance = 0f;
@@ -834,7 +834,7 @@ public class AstraUnitTypes {
 
 					frontColor = AstraPal.missileOrange;
 					backColor = trailColor = AstraPal.missileOrangeBack;
-					shootEffect = new MultiEffect(AstraFx.rocketSmoke(0.5f), AstraFlareFx.triFlare(this));
+					shootEffect = new MultiEffect(AstraFx.rocketSmoke(0.5f), FlareFx.triFlare(this));
 					smokeEffect = Fx.none;
 					hitEffect = AstraFx.dynamicExplosion(this, 6, 2);
 					trailChance = 0f;
@@ -899,7 +899,7 @@ public class AstraUnitTypes {
 
 					frontColor = AstraPal.missileOrange;
 					backColor = trailColor = AstraPal.missileOrangeBack;
-					shootEffect = new MultiEffect(AstraFx.rocketSmoke(1.3f), AstraFlareFx.triFlare(this, 1.5f));
+					shootEffect = new MultiEffect(AstraFx.rocketSmoke(1.3f), FlareFx.triFlare(this, 1.5f));
 					hitEffect = AstraFx.dynamicExplosion(this, 12, 5);
 					trailLength = 6;
 					trailEffect = Fx.none;
@@ -1291,7 +1291,7 @@ public class AstraUnitTypes {
 					trailWidth = 1f;
 
 					smokeEffect = Fx.shootSmallSmoke;
-					shootEffect = AstraFlareFx.tFlare(this, Pal.missileYellowBack);
+					shootEffect = FlareFx.tFlare(this, Pal.missileYellowBack);
 					hitEffect = AstraFx.hitSniper;
 				}};
 			}});
@@ -1657,7 +1657,7 @@ public class AstraUnitTypes {
 					status = StatusEffects.none;
 
 					hitColor = color = Pal.sapBullet;
-					shootEffect = AstraFlareFx.energyFlare(Pal.sapBullet, Pal.sapBulletBack, AstraPal.sapBulletDarker);
+					shootEffect = FlareFx.energyFlare(Pal.sapBullet, Pal.sapBulletBack, AstraPal.sapBulletDarker);
 					despawnEffect = Fx.none;
 				}};
 			}});
@@ -1704,7 +1704,7 @@ public class AstraUnitTypes {
 					status = StatusEffects.none;
 
 					hitColor = color = Pal.sapBullet;
-					shootEffect = AstraFlareFx.energyFlare(Pal.sapBullet, Pal.sapBulletBack, AstraPal.sapBulletDarker);
+					shootEffect = FlareFx.energyFlare(Pal.sapBullet, Pal.sapBulletBack, AstraPal.sapBulletDarker);
 					despawnEffect = Fx.none;
 				}};
 			}},

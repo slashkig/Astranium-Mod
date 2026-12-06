@@ -1,9 +1,7 @@
 package astramod.entities.bullet;
 
-import arc.graphics.*;
 import mindustry.entities.bullet.*;
 import mindustry.gen.*;
-import astramod.content.*;
 
 public class BoltBulletType extends BasicBulletType {
 	public float armorPenetration = 0f;

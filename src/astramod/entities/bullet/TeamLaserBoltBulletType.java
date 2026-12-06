@@ -3,12 +3,12 @@ package astramod.entities.bullet;
 import arc.graphics.*;
 import arc.graphics.g2d.*;
 import arc.math.Mathf;
-import astramod.content.AstraFlareFx;
-import mindustry.content.Fx;
+import mindustry.content.*;
 import mindustry.entities.*;
-import mindustry.entities.bullet.LaserBoltBulletType;
+import mindustry.entities.bullet.*;
 import mindustry.gen.*;
-import astramod.content.AstraFx;
+import astramod.content.*;
+import astramod.graphics.*;
 
 public class TeamLaserBoltBulletType extends LaserBoltBulletType {
 	public Effect laserHitEffect;
@@ -16,7 +16,7 @@ public class TeamLaserBoltBulletType extends LaserBoltBulletType {
 	public TeamLaserBoltBulletType(float speed, float damage) {
 		super(speed, damage);
 		frontColor = Color.white;
-		shootEffect = AstraFlareFx.teamFlare();
+		shootEffect = FlareFx.teamFlare();
 		smokeEffect = laserHitEffect = despawnEffect = AstraFx.colorLaser;
 		hitEffect = Fx.none;
 	}

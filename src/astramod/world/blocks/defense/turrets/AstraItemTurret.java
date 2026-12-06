@@ -3,13 +3,14 @@ package astramod.world.blocks.defense.turrets;
 import arc.math.Mathf;
 import arc.util.*;
 import mindustry.content.*;
-import mindustry.entities.Mover;
+import mindustry.entities.*;
 import mindustry.entities.bullet.*;
 import mindustry.entities.part.*;
 import mindustry.world.blocks.defense.turrets.*;
 import mindustry.world.draw.*;
 import mindustry.world.meta.*;
 import astramod.content.*;
+import astramod.graphics.*;
 import astramod.world.meta.*;
 
 public class AstraItemTurret extends ItemTurret {
@@ -64,7 +65,7 @@ public class AstraItemTurret extends ItemTurret {
 	public void colorFx(float shootScale) {
 		ammoTypes.forEach(e -> {
 			if (e.value instanceof BasicBulletType b && (b.hitEffect == Fx.hitBulletSmall || b.hitEffect == Fx.flakExplosion)) {
-				b.shootEffect = AstraFlareFx.colorFlare(b, shootScale);
+				b.shootEffect = FlareFx.colorFlare(b, shootScale);
 				b.hitColor = b.backColor;
 				b.hitEffect = b.despawnEffect = AstraFx.hitColor(b);
 			}
