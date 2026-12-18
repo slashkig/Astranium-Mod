@@ -7,13 +7,14 @@ import static mindustry.Vars.tree;
 
 public class AstraSounds {
 	public static Sound
-		shootSonic, shootSniper, shootPilos, shootBolt, shootIce,
+		shootAsilis, shootSonic, shootSniper, shootPilos, shootBolt, shootIce,
 		hitIce, hitIceSmall,
 		loopHelicopter;
 
 	public static void load() {
 		Log.info("Loading sounds");
 
+		shootAsilis = tree.loadSound("shootAsilis");
 		shootSonic = tree.loadSound("shootSonic");
 		shootSniper = tree.loadSound("shootSniper");
 		shootPilos = tree.loadSound("shootPilos");

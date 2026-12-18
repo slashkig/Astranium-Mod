@@ -16,6 +16,7 @@ import mindustry.entities.units.*;
 import mindustry.gen.*;
 import mindustry.graphics.*;
 import mindustry.type.*;
+import mindustry.type.unit.MissileUnitType;
 import mindustry.type.weapons.*;
 import mindustry.world.blocks.defense.*;
 import mindustry.world.blocks.distribution.*;
@@ -36,6 +37,8 @@ public class AstraUnitTypes {
 	@EntityPoint(UnitEntity.class) public static UnitType
 		manager, director,
 		milvus, pandion,
+		dromai, gallithus,
+		asilis, chryx,
 		newt;
 
 	// air + payload
@@ -210,6 +213,7 @@ public class AstraUnitTypes {
 			weapons.add(new RampUpWeapon("astramod-overseer-weapon") {{
 				reload = 35f;
 				rampupFactor = 0.875f;
+				slowdownFactor = 0.5f;
 				shootWarmupSpeed = 1f / 400f;
 				inaccuracy = 4f;
 
@@ -1241,6 +1245,67 @@ public class AstraUnitTypes {
 			}});
 		}};
 
+		pilos = new AstraTankUnitType("pilos") {{
+			aiController = GroundTankAI::new;
+
+			health = 4000;
+			armor = 12f;
+			hitSize = 30f;
+			fogRadius = 14f;
+			itemCapacity = 40;
+
+			speed = 0.9f;
+			accel = 0.16f;
+			rotateSpeed = 2.0f;
+			floorMultiplier = 0.5f;
+			knockbackMultiplier = 0.5f;
+			crushFragile = true;
+			crushDamage = 0.8f;
+
+			treadFrames = 16;
+			treadRects = new Rect[] {
+				new Rect(-41f, -50f, 27, 112),
+				new Rect(-59f, -26f, 17, 48)
+			};
+
+			tankMoveSound = Sounds.tankMove;
+			tankMoveVolume *= 0.70f;
+
+			weapons.add(new RampUpWeapon("astramod-pilos-machine-gun") {{
+				reload = 32f;
+				rampupFactor = 0.9f;
+				shootWarmupSpeed = 1f / 500f;
+				slowdownFactor = 0.8f;
+				inaccuracy = 8f;
+				recoil = 1f;
+				cooldownTime = 180f;
+				shoot = new ShootAlternate(3.75f) {{
+					barrels = 3;
+				}};
+
+				mirror = false;
+				x = 0f;
+				y = 0f;
+				shootY = 15.25f;
+				layerOffset = 0.0001f;
+				rotate = true;
+				rotateSpeed = 1f;
+				shootSound = Sounds.shootStell;
+				shootCone = 3f;
+
+				heatColor = AstraPal.heat;
+
+				bullet = new BasicBulletType(6f, 22f) {{
+					width = 10f;
+					height = 14f;
+					lifetime = 25f;
+
+					shootEffect = FlareFx.colorFlare(Pal.lightOrange, Pal.lightOrange, 1.2f);
+					smokeEffect = Fx.shootBigSmoke;
+				}};
+			}});
+		}};
+
 		// region RANGER TANKS
 
 		arbalest = new AstraTankUnitType("arbalest") {{
@@ -1596,6 +1661,100 @@ public class AstraUnitTypes {
 			}});
 		}};
 
+		// region INTERCEPTOR
+
+		asilis = new AstraUnitType("asilis"){{
+			flying = true;
+
+			health = 110f;
+			armor = 4f;
+			hitSize = 10f;
+			fogRadius = 15f;
+			range = 200f;
+
+			speed = 3.5f;
+			accel = 0.1f;
+			drag = 0.04f;
+			knockbackMultiplier = 2f;
+
+			lowAltitude = true;
+			engineOffset = 7f;
+			engineSize = 3f;
+			trailLength = 11;
+
+			itemCapacity = 0;
+			circleTarget = true;
+			rotateSpeed = 9f;
+			circleTargetRadius = 120f;
+			wreckSoundVolume = 0.7f;
+			omniMovement = false;
+
+			moveSound = Sounds.loopThruster;
+			moveSoundPitchMin = 0.3f;
+			moveSoundPitchMax = 1.5f;
+			moveSoundVolume = 0.2f;
+
+			weapons.add(
+				new Weapon() {{
+					reload = 12f;
+					shootY = 6f;
+					shootCone = 25f;
+					shoot = new ShootAlternate(4.75f);
+					shootSound = AstraSounds.shootAsilis;
+
+					mirror = false;
+					x = 0;
+					bullet = new BasicBulletType(4f, 12f){{
+						width = 4f;
+						height = 16f;
+						lifetime = 35f;
+						buildingDamageMultiplier = 0.20f;
+
+						frontColor = AstraPal.aaFront;
+						backColor = AstraPal.aaBack;
+						despawnEffect = hitEffect = AstraFx.hitColor(this);
+						shootEffect = FlareFx.colorFlare(this);
+					}};
+				}},
+				new Weapon() {{
+					reload = 140f;
+					inaccuracy = 10f;
+					rotate = true;
+					minShootVelocity = 3f;
+
+					mirror = false;
+					x = 0;
+					controllable = false;
+					autoTarget = true;
+					useAttackRange = false;
+
+					shootSound = Sounds.shootMissile;
+					shootSoundVolume = 0.8f;
+
+					bullet = new MissileBulletType(3.4f, 23, "astramod-torpedo") {{
+						width = 7f;
+						height = 12f;
+						keepVelocity = false;
+
+						lifetime = 60f;
+						homingPower = 0.9f;
+						range = 100f;
+						collidesGround = false;
+
+						frontColor = AstraPal.aaFront;
+						backColor = AstraPal.aaBack;
+						trailColor =  Pal.blastAmmoBack;
+						trailLength = 6;
+						trailWidth = 1.7f;
+						trailEffect = Fx.none;
+						shootEffect = FlareFx.colorFlare(this);
+						hitEffect = AstraFx.hitStar(this);
+						despawnEffect = AstraFx.hitColor(this);
+					}};
+				}}
+			);
+		}};
+
 		// region DRAGON
 
 		fledge = new AstraUnitType("fledge") {{
@@ -1673,7 +1832,7 @@ public class AstraUnitTypes {
 			fogRadius = 6f;
 
 			omniMovement = false;
-			speed = 2.3f;
+			speed = 2.6f;
 			accel = 0.4f;
 			drag = 0.12f;
 			knockbackMultiplier = 2f;
@@ -1849,6 +2008,94 @@ public class AstraUnitTypes {
 					trailScl = 3f;
 					shootEffect = AstraFx.boltTurretShoot(this, false, true);
 					hitEffect = AstraFx.dynamicExplosion(this);
+				}};
+			}});
+		}};
+
+		// region BOMBERS
+
+		dromai = new AstraUnitType("dromai") {{
+			flying = true;
+
+			health = 300;
+			armor = 2f;
+			hitSize = 12f;
+			itemCapacity = 0;
+			targetFlags = new BlockFlag[] {BlockFlag.factory, BlockFlag.generator, BlockFlag.reactor, null};
+
+			speed = 1.7f;
+			accel = 0.08f;
+			drag = 0.03f;
+			rotateSpeed = 4.5f;
+			range = 170f;
+
+			targetAir = false;
+			faceTarget = true;
+			omniMovement = false;
+			circleTarget = true;
+			circleTargetRadius = 150f;
+
+			engineOffset = 9.5f;
+			engineSize = 3.5f;
+			setEnginesMirror(new UnitEngine(8.25f, -4f, 3f, 315f));
+
+			moveSound = Sounds.loopThruster;
+			moveSoundPitchMin = 0.6f;
+			moveSoundVolume = 0.4f;
+
+			weapons.add(new Weapon(){{
+				y = 1f;
+				x = 0f;
+				minShootVelocity = 1.8f;
+				shootCone = 15f;
+				shootSound = Sounds.shootArtillery;
+				reload = 100f;
+				mirror = false;
+				bullet = new BulletType() {{
+					shootEffect = AstraFx.rocketSmoke(1.5f);
+					smokeEffect = Fx.none;
+
+					shake = 2f;
+					speed = 0f;
+					keepVelocity = false;
+					inaccuracy = 2f;
+
+					spawnUnit = new MissileUnitType("divebomb") {{
+						drawCell = true;
+						engineSize = -1f;
+						trailLength = -1;
+						targetAir = false;
+						speed = 3.35f;
+						maxRange = 6f;
+						lifetime = 60f;
+						outlineColor = AstraPal.darkerOutline;
+						health = 55;
+						lowAltitude = true;
+						deathSound = Sounds.explosionArtillery;
+
+						/*parts.add(new FlarePart(){{ I would prolly need this in the future for reference
+							progress = PartProgress.life.slope().curve(Interp.pow2In);
+							radius = 0f;
+							radiusTo = 35f;
+							stroke = 3f;
+							rotation = 45f;
+							y = -5f;
+							followRotation = true;
+						}});*/
+
+						weapons.add(new Weapon() {{
+							shootSound = Sounds.none;
+							shootCone = 360f;
+							mirror = false;
+							reload = 1f;
+							shootOnDeath = true;
+							shootOnDeathEffect = AstraFx.dynamicBombExplosion(Pal.blastAmmoFront, Pal.blastAmmoBack, 25f);
+							bullet = new ExplosionBulletType(50f, 25f){{
+								collidesAir = false;
+								shootEffect = shootOnDeathEffect;
+							}};
+						}});
+					}};
 				}};
 			}});
 		}};

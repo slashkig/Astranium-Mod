@@ -71,6 +71,9 @@ public class AstraPal {
 		waterWaveLight = Color.valueOf("627cff"),
 		waterWave = Color.valueOf("4c60b8"),
 
+		aaFront = Color.valueOf("c2fdff"),
+		aaBack = Color.valueOf("00f3fb"),
+
 		testPink = Color.valueOf("ff22ff"),
 		testPinkDark = Color.valueOf("ee00ee");
 

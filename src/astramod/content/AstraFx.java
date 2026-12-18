@@ -5,6 +5,7 @@ import arc.math.geom.*;
 import arc.graphics.*;
 import arc.graphics.g2d.*;
 import arc.struct.*;
+import arc.util.Tmp;
 import mindustry.entities.effect.*;
 import mindustry.graphics.*;
 import mindustry.content.*;
@@ -24,6 +25,10 @@ public class AstraFx {
 
 	// Default values for snowflake()
 	public static final float SNOWFLAKE_LIFETIME = 100f;
+
+	// Default values for waves
+	public static final float WAVE_LIFE = 7f;
+	public static final float WAVE_STROKE = 0.5f;
 
 	public static final Effect
 
@@ -827,10 +832,9 @@ public class AstraFx {
 		return new Effect(lifetime, e -> {
 			if (!(e.data instanceof Unit unit)) return;
 
-			Draw.color(e.color);
+			Draw.color(unit.team().color);
 			Lines.stroke((rad * 0.3f) * e.fout());
 			Lines.poly(e.x, e.y, 4, 2f + (rad - 2f) * e.fin(), unit.rotation);
-			Drawf.light(e.x, e.y, 5f, e.color, 0.8f * e.fout());
 		}).layer(Layer.groundUnit - 1f).followParent(false).rotWithParent(false);
 	}
 
@@ -885,7 +889,7 @@ public class AstraFx {
 	public static Effect dynamicExplosion(Color lightColor, Color darkColor, float rad, float lifetime, int bitDensity, int smokeDensity, boolean squareBits) {
 		return new Effect(lifetime, e -> {
 			boolean cond = rad >= 40f;
-			float circleSize = cond ? (8f +  (rad / 20f)) : 8f;
+			float circleSize = cond ? (8f + (rad / 20f)) : 8f;
 			if (smokeDensity > 0) {
 				rand.setSeed(e.id);
 				Draw.color(Color.gray);
@@ -918,14 +922,72 @@ public class AstraFx {
 				Draw.color(lightColor, darkColor, i.fin());
 				Lines.stroke(circleSize * i.fout());
 				Lines.circle(e.x, e.y, 2f + rad * i.fin());
-			});
-			if (cond) {
-				e.scaled(waveLife, i -> {
+				if (cond) { // Second inner wave when radius >= 40f
 					Draw.color(lightColor, darkColor, i.fin());
 					Lines.stroke((circleSize * 0.75f) * i.fout());
 					Lines.circle(e.x, e.y, 2f + (rad / 2f) * i.fin());
+				}
+			});
+		});
+	}
+
+
+	public static Effect dynamicBombExplosion(Color lightColor, Color darkColor, float rad) {
+		return dynamicBombExplosion(lightColor, darkColor, rad, EXPLOSION_LIFETIME, 5, 6);
+	}
+
+	public static Effect dynamicBombExplosion(Color lightColor, Color darkColor, float rad, float lifetime, int triBits, int smokeDensity) {
+		return new Effect(lifetime, e -> {
+			boolean cond = rad >= 40f;
+			float circleSize = cond ? (8f + (rad / 20f)) : 8f;
+			float randSize = 0.1f;
+			float fin = e.fin()  * rand.random(1f - randSize, 1f);
+
+			if (smokeDensity > 0) {
+				rand.setSeed(e.id + 1);
+				Draw.color(Color.gray);
+				Angles.randLenVectors(e.id, smokeDensity, (rad * 1.2f) * e.finpow(), (x, y) -> {
+					Fill.circle(e.x + x, e.y + y, rand.random(circleSize, circleSize * 1.8f) * e.fout());
 				});
 			}
+
+			Draw.color(lightColor, darkColor, e.fin());
+			rand.setSeed(e.id);
+			for(int i = 0; i < triBits; i++){
+				float angle = rand.random(360f);
+				float lenRand = rand.random(0.5f, 1.2f);
+				Tmp.v1.trns(angle, circleSize);
+
+				for(int s : Mathf.signs){
+					Drawf.tri(e.x + Tmp.v1.x, e.y + Tmp.v1.y, e.fout() * 10f, e.fout() * 10f * lenRand + 8f, angle + 90f + s * 90f);
+				}
+			}
+
+			for(int i = 0; i < triBits; i++){
+				float randomPos = rand.random(0.9f, 1.1f);
+				float angle = rand.random(360f);
+				float len = rand.random(3f, 8f) * e.fin();
+				float width = rand.random(3f, 6f) * 1.5f * e.fout();
+				float triRad = rad * e.finpow();
+				float dist = 8f + triRad * rand.random(0.8f, 1.4f);
+				Tmp.v1.trns(angle, triRad);
+
+				for(int s : Mathf.signs){
+					Drawf.tri(e.x + Angles.trnsx(angle, dist) - Tmp.v1.x / 2, e.y + Angles.trnsy(angle, dist) * randomPos - Tmp.v1.y * randomPos / 2, width, len, angle + 90f + s * 90f);
+				}
+			}
+
+			float waveLife = cond ? (15f + Mathf.floor(rad / 20f)) : 12f;
+			e.scaled(waveLife, i -> {
+				Draw.color(lightColor, darkColor, i.fin());
+				Lines.stroke(circleSize * i.fout());
+				Lines.circle(e.x, e.y, 2f + rad * i.fin());
+				if (cond) {
+					Draw.color(lightColor, darkColor, i.fin());
+					Lines.stroke((circleSize * 0.75f) * i.fout());
+					Lines.circle(e.x, e.y, 2f + (rad / 2f) * i.fin());
+				}
+			});
 		});
 	}
 
@@ -1122,28 +1184,43 @@ public class AstraFx {
 	/** Colored hitEffect for bullets. */
 	public static Effect hitColor(BasicBulletType b) {
 		return new Effect(15, e -> {
-			Draw.color(b.frontColor, b.backColor, e.fin());
-			e.scaled(7f, c -> {
-				Lines.stroke(0.5f + c.fout());
-				Lines.circle(e.x, e.y, 5f * c.fin());
-			});
 			rand.setSeed(e.id);
 			Draw.color(b.frontColor, b.backColor, e.fin());
 			if (b.fragBullet != null) {
 				Angles.randLenVectors(e.id + 1, 10, 15f * e.fin(), (x, y) -> {
 					Fill.square(e.x + x, e.y + y, 2f * e.fout(), rand.random(0f, 180f));
-					Drawf.light(e.x, e.y, 20f, b.frontColor, 0.6f * e.fout());
 				});
-				Drawf.light(e.x, e.y, 20f, b.frontColor, 0.6f * e.fout());
 			} else {
 				Lines.stroke(0.5f + e.fout());
 				Angles.randLenVectors(e.id, 5, 15f * e.fin(), (x, y) -> {
 					float ang = Mathf.angle(x, y);
 					Lines.lineAngle(e.x + x, e.y + y, ang, 1f + 3f * e.fout());
 				});
-				Drawf.light(e.x, e.y, 20f, b.frontColor, 0.6f * e.fout());
 			}
+
+			e.scaled(7f, c -> {
+				Lines.stroke(0.5f + c.fout());
+				Lines.circle(e.x, e.y, 5f * c.fin());
+			});
+			Drawf.light(e.x, e.y, 20f, b.frontColor, 0.6f * e.fout());
 		});
+	}
+
+	public static Effect hitStar(BasicBulletType b) {
+		return hitStar(b, 1f);
+	}
+
+	public static Effect hitStar(BasicBulletType b, float starScale) {
+		return new MultiEffect(
+			new Effect(DEFAULT_LIFETIME, e -> {
+				e.scaled(7f, c -> {
+					Lines.stroke(0.5f + c.fout());
+					Lines.circle(e.x, e.y, 5f * c.fin());
+				});
+				Drawf.light(e.x, e.y, 20f, b.frontColor, 0.6f * e.fout());
+			}),
+			FlareFx.crossFlare(b, starScale)
+		);
 	}
 
 	/** Railgun bolt pierce effect.
@@ -1171,6 +1248,30 @@ public class AstraFx {
 			Angles.randLenVectors(e.id, sparks, (50f * scale) * e.fin(), e.rotation, (16f * scale), (x, y) -> {
 				Lines.lineAngle(e.x + x, e.y + y, Mathf.angle(x, y), 0.5f + 10f * e.fslope());
 			});
+		});
+	}
+
+	public static Effect waveColor(BasicBulletType b) {
+		return waveColor(b.frontColor, b.backColor, WAVE_LIFE, WAVE_STROKE, 1f);
+	}
+
+	public static Effect waveColor(Color lightColor, Color darkColor) {
+		return waveColor(lightColor, darkColor, WAVE_LIFE, WAVE_STROKE, 1f);
+	}
+
+	public static Effect waveColor(BasicBulletType b, float stroke, float scale) {
+		return waveColor(b.frontColor, b.backColor, WAVE_LIFE, stroke, scale);
+	}
+
+	public static Effect waveColor(Color lightColor, Color darkColor, float stroke, float scale) {
+		return waveColor(lightColor, darkColor, WAVE_LIFE, stroke, scale);
+	}
+
+	public static Effect waveColor(Color lightColor, Color darkColor, float lifetime, float stroke, float scale) {
+		return new Effect(lifetime, e -> {
+			Draw.color(lightColor, darkColor, e.fin());
+			Lines.stroke(stroke + e.fout());
+			Lines.circle(e.x, e.y, (5f * scale) * e.fin());
 		});
 	}
 

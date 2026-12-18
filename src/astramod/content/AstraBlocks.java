@@ -4573,6 +4573,14 @@ public class AstraBlocks {
 				AstraItems.lithium, 50,
 				Items.blastCompound, 40
 			));
+
+			// Tank T3 Upgrades
+			addUpgrade(AstraUnitTypes.echidna, AstraUnitTypes.pilos, 60f * Time.toSeconds, ItemStack.with(
+				AstraItems.steel, 140,
+				AstraItems.magnetite, 120,
+				Items.plastanium, 100,
+				Items.silicon, 180
+			));
 		}};
 
 		tertiaryAirAssembler = new DynamicReconstructor("tertiary-airship-assembler") {{
