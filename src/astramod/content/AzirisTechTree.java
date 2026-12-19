@@ -344,6 +344,7 @@ public class AzirisTechTree {
 						node(newt);
 					});
 					node(primaryAirshipAssembler, research(Items.titanium), () -> {
+						node(dromai);
 						node(milvus, () -> {
 							node(pandion);
 						});

@@ -16,7 +16,6 @@ import mindustry.entities.units.*;
 import mindustry.gen.*;
 import mindustry.graphics.*;
 import mindustry.type.*;
-import mindustry.type.unit.MissileUnitType;
 import mindustry.type.weapons.*;
 import mindustry.world.blocks.defense.*;
 import mindustry.world.blocks.distribution.*;
@@ -37,7 +36,7 @@ public class AstraUnitTypes {
 	@EntityPoint(UnitEntity.class) public static UnitType
 		manager, director,
 		milvus, pandion,
-		dromai, gallithus,
+		gallithus,
 		asilis, chryx,
 		newt;
 
@@ -48,6 +47,10 @@ public class AstraUnitTypes {
 	// air + tether
 	@EntityDef({ Unitc.class, BuildingTetherc.class }) public static UnitType
 		gatherer, initiate, seeker, ward;
+
+	// air + bomber
+	@EntityDef({ Unitc.class, Bomberc.class }) public static UnitType
+		dromai;
 
 	// mech + conceal
 	@EntityDef({ Unitc.class, Concealc.class, Mechc.class }) public static UnitType
@@ -1670,7 +1673,6 @@ public class AstraUnitTypes {
 			armor = 4f;
 			hitSize = 10f;
 			fogRadius = 15f;
-			range = 200f;
 
 			speed = 3.5f;
 			accel = 0.1f;
@@ -2014,26 +2016,19 @@ public class AstraUnitTypes {
 
 		// region BOMBERS
 
-		dromai = new AstraUnitType("dromai") {{
-			flying = true;
+		dromai = new AstraBomberUnitType("dromai", 120f) {{
+			targetFlags = new BlockFlag[] { BlockFlag.factory, BlockFlag.generator, BlockFlag.reactor, null };
+			circleTargetRadius = 150f;
 
-			health = 300;
+			health = 280;
 			armor = 2f;
 			hitSize = 12f;
-			itemCapacity = 0;
-			targetFlags = new BlockFlag[] {BlockFlag.factory, BlockFlag.generator, BlockFlag.reactor, null};
+			itemCapacity = 8;
 
 			speed = 1.7f;
 			accel = 0.08f;
 			drag = 0.03f;
-			rotateSpeed = 4.5f;
-			range = 170f;
-
-			targetAir = false;
-			faceTarget = true;
-			omniMovement = false;
-			circleTarget = true;
-			circleTargetRadius = 150f;
+			rotateSpeed = 3f;
 
 			engineOffset = 9.5f;
 			engineSize = 3.5f;
@@ -2043,37 +2038,31 @@ public class AstraUnitTypes {
 			moveSoundPitchMin = 0.6f;
 			moveSoundVolume = 0.4f;
 
-			weapons.add(new Weapon(){{
-				y = 1f;
-				x = 0f;
-				minShootVelocity = 1.8f;
-				shootCone = 15f;
-				shootSound = Sounds.shootArtillery;
+			weapons.add(new Weapon() {{
 				reload = 100f;
-				mirror = false;
-				bullet = new BulletType() {{
-					shootEffect = AstraFx.rocketSmoke(1.5f);
-					smokeEffect = Fx.none;
+				shootCone = 4f;
+				shoot.shotDelay = 12f;
+				minShootVelocity = 1.5f;
 
-					shake = 2f;
+				mirror = false;
+				x = 0f;
+				y = -4f;
+
+				shootSound = Sounds.shootArtillery;
+
+				bullet = new BulletType() {{
 					speed = 0f;
 					keepVelocity = false;
-					inaccuracy = 2f;
 
-					spawnUnit = new MissileUnitType("divebomb") {{
-						drawCell = true;
-						engineSize = -1f;
-						trailLength = -1;
-						targetAir = false;
-						speed = 3.35f;
+					shootEffect = smokeEffect = Fx.none;
+
+					spawnUnit = new BombUnitType("divebomb") {{
+						lifetime = 1.25f * Time.toSeconds;
 						maxRange = 6f;
-						lifetime = 60f;
-						outlineColor = AstraPal.darkerOutline;
-						health = 55;
-						lowAltitude = true;
-						deathSound = Sounds.explosionArtillery;
+						speed = 1.8f;
+						drag = 0.1f;
 
-						/*parts.add(new FlarePart(){{ I would prolly need this in the future for reference
+						/*parts.add(new FlarePart() {{ I would prolly need this in the future for reference
 							progress = PartProgress.life.slope().curve(Interp.pow2In);
 							radius = 0f;
 							radiusTo = 35f;
@@ -2083,18 +2072,8 @@ public class AstraUnitTypes {
 							followRotation = true;
 						}});*/
 
-						weapons.add(new Weapon() {{
-							shootSound = Sounds.none;
-							shootCone = 360f;
-							mirror = false;
-							reload = 1f;
-							shootOnDeath = true;
-							shootOnDeathEffect = AstraFx.dynamicBombExplosion(Pal.blastAmmoFront, Pal.blastAmmoBack, 25f);
-							bullet = new ExplosionBulletType(50f, 25f){{
-								collidesAir = false;
-								shootEffect = shootOnDeathEffect;
-							}};
-						}});
+						weapons.add(new PayloadWeapon(50f, 25f,
+							AstraFx.dynamicBombExplosion(Pal.blastAmmoFront, Pal.blastAmmoBack, 25f)));
 					}};
 				}};
 			}});

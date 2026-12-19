@@ -4414,6 +4414,11 @@ public class AstraBlocks {
 			consumePower(2.5f);
 
 			plans = Seq.with(
+				new UnitPlan(AstraUnitTypes.dromai, 18f * Time.toSeconds, ItemStack.with(
+					Items.lead, 20,
+					Items.silicon, 20,
+					Items.graphite, 15
+				)),
 				new UnitPlan(AstraUnitTypes.milvus, 21f * Time.toSeconds, ItemStack.with(
 					AstraItems.iron, 25,
 					Items.lead, 25,
