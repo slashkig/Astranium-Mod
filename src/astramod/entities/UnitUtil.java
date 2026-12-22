@@ -14,6 +14,8 @@ public final class UnitUtil {
 	private static final Queue<Tile> tileQueue = new Queue<>();
 	private static final ObjectSet<Tile> tileSet = new ObjectSet<>();
 
+	public static final float interceptorGroundPenalty = 5f, interceptorRetaliationPenalty = 1f, interceptorAngularWeight = 8f;
+
 	public static void knockback(Unit unit, Position origin, float knockback, float radius) {
 		applyForce(unit, origin, knockback * 80f * (1f - (unit.dst(origin) / radius)));
 	}
@@ -33,6 +35,10 @@ public final class UnitUtil {
 
 	public static boolean withinFiringArc(Unit unit, Teamc target, Weapon weapon) {
 		return weapon.rotationLimit > 360f || Angles.angleDist(unit.angleTo(target), unit.rotation() + weapon.baseRotation) < weapon.rotationLimit / 2f;
+	}
+
+	public static boolean isTargeting(Unit unit, Teamc target) {
+		return Structs.contains(unit.mounts, m -> m.target == target);
 	}
 
 	public static boolean isEmptyTile(Tile tile) {
@@ -80,5 +86,12 @@ public final class UnitUtil {
 		tileQueue.clear();
 		tileSet.clear();
 		return null;
+	}
+
+	public static Unit bestInterceptorTarget(Unit unit, float x, float y, float range, boolean air, boolean ground) {
+		return Units.bestEnemy(unit.team, x, y, range * 2f, u -> u.checkTarget(air, ground),
+			(u, bx, by) -> u.dst2(bx, by) / MathUtil.pow2(range)
+			+ (Angles.angleDist(unit.rotation(), unit.angleTo(u)) / 180f) * interceptorAngularWeight / unit.type.rotateSpeed
+			+ (u.isFlying() ? 0f : interceptorGroundPenalty) + (isTargeting(u, unit) ? 0f : interceptorRetaliationPenalty));
 	}
 }

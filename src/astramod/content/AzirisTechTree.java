@@ -340,6 +340,7 @@ public class AzirisTechTree {
 					node(secondaryTankAssembler);
 				});
 				node(primaryAirAssembler, research(coalPlant), () -> {
+					node(asilis);
 					node(fledge, () -> {
 						node(newt);
 					});

@@ -37,7 +37,7 @@ public class AstraUnitTypes {
 		manager, director,
 		milvus, pandion,
 		gallithus,
-		asilis, chryx,
+		chryx,
 		newt;
 
 	// air + payload
@@ -48,9 +48,10 @@ public class AstraUnitTypes {
 	@EntityDef({ Unitc.class, BuildingTetherc.class }) public static UnitType
 		gatherer, initiate, seeker, ward;
 
-	// air + bomber
-	@EntityDef({ Unitc.class, Bomberc.class }) public static UnitType
-		dromai;
+	// air + custom command
+	@EntityDef({ Unitc.class, CustomCommandc.class }) public static UnitType
+		dromai,
+		asilis;
 
 	// mech + conceal
 	@EntityDef({ Unitc.class, Concealc.class, Mechc.class }) public static UnitType
@@ -534,7 +535,7 @@ public class AstraUnitTypes {
 					hitSoundVolume = 0.5f;
 
 					fragBullets = 3;
-					fragBullet = new BasicBulletType(2.5f, 10f) {{
+					fragBullet = new BasicBulletType(2.5f, 10) {{
 						lifetime = 18f;
 						width = 5f;
 						height = 10f;
@@ -1298,7 +1299,7 @@ public class AstraUnitTypes {
 
 				heatColor = AstraPal.heat;
 
-				bullet = new BasicBulletType(6f, 22f) {{
+				bullet = new BasicBulletType(6f, 22) {{
 					width = 10f;
 					height = 14f;
 					lifetime = 25f;
@@ -1666,17 +1667,23 @@ public class AstraUnitTypes {
 
 		// region INTERCEPTOR
 
-		asilis = new AstraUnitType("asilis"){{
+		asilis = new CustomCommandUnitType("asilis") {{
+			aiController = InterceptorAI::new;
+			commandController = CommandInterceptorAI::new;
 			flying = true;
+			circleTarget = true;
+			circleTargetRadius = 75f;
 
-			health = 110f;
-			armor = 4f;
+			health = 120;
 			hitSize = 10f;
 			fogRadius = 15f;
+			itemCapacity = 0;
 
+			omniMovement = false;
 			speed = 3.5f;
-			accel = 0.1f;
+			accel = 0.08f;
 			drag = 0.04f;
+			rotateSpeed = 3f;
 			knockbackMultiplier = 2f;
 
 			lowAltitude = true;
@@ -1684,77 +1691,71 @@ public class AstraUnitTypes {
 			engineSize = 3f;
 			trailLength = 11;
 
-			itemCapacity = 0;
-			circleTarget = true;
-			rotateSpeed = 9f;
-			circleTargetRadius = 120f;
-			wreckSoundVolume = 0.7f;
-			omniMovement = false;
-
 			moveSound = Sounds.loopThruster;
 			moveSoundPitchMin = 0.3f;
-			moveSoundPitchMax = 1.5f;
+			moveSoundPitchMax = 1f;
 			moveSoundVolume = 0.2f;
+			wreckSoundVolume = 0.7f;
 
-			weapons.add(
-				new Weapon() {{
-					reload = 12f;
-					shootY = 6f;
-					shootCone = 25f;
-					shoot = new ShootAlternate(4.75f);
-					shootSound = AstraSounds.shootAsilis;
+			weapons.add(new Weapon() {{
+				reload = 12f;
+				shoot = new ShootAlternate(4.75f);
+				shootCone = 25f;
 
-					mirror = false;
-					x = 0;
-					bullet = new BasicBulletType(4f, 12f){{
-						width = 4f;
-						height = 16f;
-						lifetime = 35f;
-						buildingDamageMultiplier = 0.20f;
+				mirror = false;
+				x = 0f;
+				shootY = 6f;
 
-						frontColor = AstraPal.aaFront;
-						backColor = AstraPal.aaBack;
-						despawnEffect = hitEffect = AstraFx.hitColor(this);
-						shootEffect = FlareFx.colorFlare(this);
-					}};
-				}},
-				new Weapon() {{
-					reload = 140f;
-					inaccuracy = 10f;
-					rotate = true;
-					minShootVelocity = 3f;
+				shootSound = AstraSounds.shootAsilis;
 
-					mirror = false;
-					x = 0;
-					controllable = false;
-					autoTarget = true;
-					useAttackRange = false;
+				bullet = new BasicBulletType(5f, 12) {{
+					width = 4f;
+					height = 16f;
+					lifetime = 30f;
+					homingPower = 0.01f;
+					collidesTiles = false;
 
-					shootSound = Sounds.shootMissile;
-					shootSoundVolume = 0.8f;
+					frontColor = AstraPal.aaFront;
+					backColor = AstraPal.aaBack;
+					despawnEffect = hitEffect = AstraFx.hitColor(this);
+					shootEffect = FlareFx.colorFlare(this);
+				}};
+			}},
+			new Weapon() {{
+				reload = 140f;
+				inaccuracy = 10f;
+				rotate = true;
+				minShootVelocity = 3f;
 
-					bullet = new MissileBulletType(3.4f, 23, "astramod-torpedo") {{
-						width = 7f;
-						height = 12f;
-						keepVelocity = false;
+				mirror = false;
+				x = 0;
+				controllable = false;
+				autoTarget = true;
+				useAttackRange = false;
 
-						lifetime = 60f;
-						homingPower = 0.9f;
-						range = 100f;
-						collidesGround = false;
+				shootSound = Sounds.shootMissile;
+				shootSoundVolume = 0.8f;
 
-						frontColor = AstraPal.aaFront;
-						backColor = AstraPal.aaBack;
-						trailColor =  Pal.blastAmmoBack;
-						trailLength = 6;
-						trailWidth = 1.7f;
-						trailEffect = Fx.none;
-						shootEffect = FlareFx.colorFlare(this);
-						hitEffect = AstraFx.hitStar(this);
-						despawnEffect = AstraFx.hitColor(this);
-					}};
-				}}
-			);
+				bullet = new MissileBulletType(3.4f, 20, "astramod-torpedo") {{
+					width = 7f;
+					height = 12f;
+					lifetime = 60f;
+					homingPower = 0.5f;
+					range = 100f;
+					collidesGround = false;
+					keepVelocity = false;
+
+					frontColor = AstraPal.aaFront;
+					backColor = AstraPal.aaBack;
+					trailColor =  Pal.blastAmmoBack;
+					trailLength = 6;
+					trailWidth = 1.7f;
+					trailEffect = Fx.none;
+					shootEffect = FlareFx.colorFlare(this);
+					hitEffect = AstraFx.hitStar(this);
+					despawnEffect = AstraFx.hitColor(this);
+				}};
+			}});
 		}};
 
 		// region DRAGON
@@ -2026,7 +2027,7 @@ public class AstraUnitTypes {
 			itemCapacity = 8;
 
 			speed = 1.7f;
-			accel = 0.08f;
+			accel = 0.06f;
 			drag = 0.03f;
 			rotateSpeed = 3f;
 

@@ -5,6 +5,7 @@ import arc.util.*;
 import mindustry.ai.types.*;
 import mindustry.entities.*;
 import mindustry.gen.*;
+import astramod.AstraVars;
 import astramod.math.MathUtil;
 
 public class GroundBacklineAI extends GroundAI {
@@ -19,7 +20,7 @@ public class GroundBacklineAI extends GroundAI {
 
 	@Override public void init() {
 		if (followRange < 0f) {
-			followRange = 40f + unit.hitSize * 2f;
+			followRange = AstraVars.aiFormationSpacing + unit.hitSize * 2f;
 		}
 	}
 

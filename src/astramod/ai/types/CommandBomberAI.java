@@ -1,14 +1,23 @@
 package astramod.ai.types;
 
-import arc.math.Angles;
+import arc.math.*;
+import arc.util.*;
 import mindustry.ai.types.*;
+import mindustry.gen.*;
 
-public class CommandBomberAI extends CommandAI {
+public class CommandBomberAI extends CommandAI implements FormationAI {
 	public float turnRadius;
+	@Nullable private Unit left, right;
 
 	public CommandBomberAI(float turnRadius) {
 		this.turnRadius = turnRadius;
 	}
+
+	@Override @Nullable public Unit getLeft() { return left; }
+	@Override @Nullable public Unit getRight() { return right; }
+
+	@Override public void setLeft(@Nullable Unit unit) { left = unit; }
+	@Override public void setRight(@Nullable Unit unit) { right = unit; }
 
 	@Override public void circleAttack(float circleLength) {
 		if (target == null) return;

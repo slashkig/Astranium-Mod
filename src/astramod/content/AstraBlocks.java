@@ -3624,22 +3624,24 @@ public class AstraBlocks {
 		viper = new AstraItemTurret("aa-rocket") {{
 			requirements(Category.turret, ItemStack.with(AstraItems.iron, 60, Items.lead, 35));
 			ammo(
-				Items.copper, new MissileBulletType(3.5f, 10) {{
+				Items.copper, new MissileBulletType(4.5f, 10) {{
 					width = 6f;
 					height = 7f;
 					ammoMultiplier = 3;
 					homingPower = 0.15f;
+					homingRange = 10f * tilesize;
 					collidesGround = false;
 
 					frontColor = Pal.copperAmmoFront;
 					backColor = trailColor = Pal.copperAmmoBack;
 				}},
-				Items.silicon, new MissileBulletType(4f, 15) {{
+				Items.silicon, new MissileBulletType(5.5f, 15) {{
 					width = 7f;
 					height = 7f;
 					ammoMultiplier = 4;
 					reloadMultiplier = 1.25f;
 					homingPower = 0.6f;
+					homingRange = 16f * tilesize;
 					collidesGround = false;
 
 					frontColor = Pal.siliconAmmoFront;
@@ -3648,11 +3650,12 @@ public class AstraBlocks {
 					trailWidth = 1.5f;
 					trailChance = 0f;
 				}},
-				Items.pyratite, new MissileBulletType(3.5f, 20) {{
+				Items.pyratite, new MissileBulletType(5f, 20) {{
 					width = 6f;
 					height = 7f;
 					ammoMultiplier = 5;
 					homingPower = 0.35f;
+					homingRange = 10f * tilesize;
 					status = StatusEffects.burning;
 					statusDuration = 6f * Time.toSeconds;
 					statusChance = 0.5f;
@@ -3666,12 +3669,13 @@ public class AstraBlocks {
 					shootEffect = AstraFx.fireShoot;
 					hitEffect = despawnEffect = AstraFx.fireBulletHitLarge;
 				}},
-				AstraItems.lithium, new MissileBulletType(4f, 30) {{
+				AstraItems.lithium, new MissileBulletType(5.5f, 30) {{
 					width = 7f;
 					height = 8f;
 					ammoMultiplier = 4;
 					reloadMultiplier = 0.9f;
 					homingPower = 0.4f;
+					homingRange = 12f * tilesize;
 					status = StatusEffects.burning;
 					statusDuration = 4f * Time.toSeconds;
 					makeFire = true;
@@ -4393,6 +4397,10 @@ public class AstraBlocks {
 			consumePower(1.6f);
 
 			plans = Seq.with(
+				new UnitPlan(AstraUnitTypes.asilis, 15f * Time.toSeconds, ItemStack.with(
+					Items.lead, 25,
+					Items.silicon, 10
+				)),
 				new UnitPlan(AstraUnitTypes.fledge, 18f * Time.toSeconds, ItemStack.with(
 					Items.lead, 20,
 					Items.silicon, 10,
@@ -4756,6 +4764,17 @@ public class AstraBlocks {
 					status = AstraStatusEffects.overcharged;
 					statusDuration = 2f * Time.toSeconds;
 					reloadMultiplier = 0.1f;
+				}},
+				Items.titanium, new BasicBulletType(6f, 10) {{
+					width = 3f;
+					height = 5f;
+					reloadMultiplier = 1.5f;
+					rangeChange = -100f;
+					shoot = new ShootAlternate(2f);
+					trailLength = 4;
+					trailWidth = 0.5f;
+
+					shootSoundVolume = 0.2f;
 				}}
 			);
 

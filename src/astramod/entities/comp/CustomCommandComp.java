@@ -5,29 +5,25 @@ import mindustry.ai.types.*;
 import mindustry.entities.units.*;
 import mindustry.gen.*;
 import mindustry.type.*;
-import astramod.ai.types.*;
 
-@EntityComponent abstract class BomberComp implements Unitc {
+@EntityComponent abstract class CustomCommandComp implements Unitc {
 	@Import UnitController controller;
 	@Import UnitType type;
 
 	@MethodPriority(-1) public void afterRead() {
-		if (controller instanceof CommandAI && !(controller instanceof CommandBomberAI)) {
-			controller = newController();
-		}
+		setNewController();
 	}
 
 	@MethodPriority(-1) public void afterSync() {
-		if (controller instanceof CommandAI && !(controller instanceof CommandBomberAI)) {
-			controller = newController();
-		}
+		setNewController();
 	}
 
-	public CommandAI newController() {
-		CommandAI current = controller instanceof CommandAI ai ? ai : null;
+	public void setNewController() {
+		// Don't set a new controller if it's not a CommandAI or if it's already a custom subclass
+		if (!(controller instanceof CommandAI current) || controller.getClass() != CommandAI.class) return;
+
 		CommandAI created = type.createController(self()) instanceof CommandAI ai ? ai : null;
-		if (current == null) return created;
-		if (created == null) return current;
+		if (created == null) return;
 
 		created.targetPos = current.targetPos;
 		created.setupLastPos();
@@ -36,6 +32,6 @@ import astramod.ai.types.*;
 		created.command = current.command;
 		created.commandQueue = current.commandQueue;
 
-		return created;
+		controller = created;
 	}
 }
