@@ -1,5 +1,6 @@
 package astramod.content;
 
+import arc.math.Mathf;
 import arc.util.*;
 import mindustry.Vars;
 import mindustry.content.*;
@@ -12,12 +13,15 @@ import astramod.graphics.*;
 import astramod.type.effect.*;
 import astramod.world.meta.*;
 
+import static mindustry.content.StatusEffects.*;
+
 public class AstraStatusEffects {
-	public static StatusEffect enraged, reinforced, breached, magnetized, irradiated, overcharged;
+	public static StatusEffect enraged, reinforced, breached, magnetized, chemicalBurn, irradiated, overcharged;
 
 	public static void load() {
 		Log.info("Loading status effects");
-		StatusEffects.slow.show = true;
+
+		slow.show = true;
 
 		// TODO replace the placeholder colors
 
@@ -61,6 +65,33 @@ public class AstraStatusEffects {
 					}
 				});
 			};
+		}};
+
+		chemicalBurn = new StatusEffect("chemical-burn") {{
+			color = AstraItems.lithium.color.cpy();
+			damage = 20f / Time.toSeconds;
+			transitionDamage = 14f;
+
+			// TODO visual fx
+
+			init(() -> {
+				opposite(freezing);
+				affinity(wet, (unit, result, time) -> {
+					unit.damagePierce(transitionDamage);
+					effect.at(unit.x + Mathf.range(unit.bounds() / 2f), unit.y + Mathf.range(unit.bounds() / 2f));
+					result.set(this, Math.min(time + result.time, 300f));
+				});
+				affinity(tarred, (unit, result, time) -> {
+					unit.damagePierce(transitionDamage);
+					effect.at(unit.x + Mathf.range(unit.bounds() / 2f), unit.y + Mathf.range(unit.bounds() / 2f));
+					result.set(this, Math.min(time + result.time, 300f));
+				});
+
+				freezing.opposite(this);
+				wet.affinity(this, (unit, result, time) -> result.set(this, result.time + time));
+				tarred.affinity(this, (unit, result, time) -> result.set(this, result.time + time));
+
+			});
 		}};
 
 		irradiated = new ConsStatusEffect("irradiated") {{

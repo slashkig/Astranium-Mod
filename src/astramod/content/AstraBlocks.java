@@ -3674,9 +3674,10 @@ public class AstraBlocks {
 					height = 8f;
 					ammoMultiplier = 4;
 					reloadMultiplier = 0.9f;
+					rangeChange = 2f * tilesize;
 					homingPower = 0.4f;
 					homingRange = 12f * tilesize;
-					status = StatusEffects.burning;
+					status = AstraStatusEffects.chemicalBurn;
 					statusDuration = 4f * Time.toSeconds;
 					makeFire = true;
 					collidesGround = false;
