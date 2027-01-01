@@ -19,7 +19,7 @@ public class AstraStatusEffects {
 	public static StatusEffect enraged, reinforced, breached, magnetized, chemicalBurn, irradiated, overcharged;
 
 	public static void load() {
-		Log.info("Loading status effects");
+		Log.info("Loading status effects. I'm the never forgetti goblino. I never forget to tell you to wake up, Slash!!! HEHEHEHEHEHEHEHEHEHE");
 
 		slow.show = true;
 
@@ -71,6 +71,8 @@ public class AstraStatusEffects {
 			color = AstraItems.lithium.color.cpy();
 			damage = 20f / Time.toSeconds;
 			transitionDamage = 14f;
+
+			effect = AstraFx.chemicalBurn;
 
 			// TODO visual fx
 

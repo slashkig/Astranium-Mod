@@ -36,8 +36,6 @@ public class AstraUnitTypes {
 	@EntityPoint(UnitEntity.class) public static UnitType
 		manager, director,
 		milvus, pandion,
-		gallithus,
-		chryx,
 		newt;
 
 	// air + payload
@@ -50,8 +48,8 @@ public class AstraUnitTypes {
 
 	// air + custom command
 	@EntityDef({ Unitc.class, CustomCommandc.class }) public static UnitType
-		dromai,
-		asilis;
+		dromai, gallithus,
+		asilis, chryx;
 
 	// mech + conceal
 	@EntityDef({ Unitc.class, Concealc.class, Mechc.class }) public static UnitType
@@ -193,7 +191,7 @@ public class AstraUnitTypes {
 
 			health = 260f;
 			armor = 3f;
-			hitSize = 15f;
+			hitSize = 16f;
 			fogRadius = 0;
 			itemCapacity = 60;
 			payloadCapacity = 4f * tilePayload;
@@ -1693,7 +1691,7 @@ public class AstraUnitTypes {
 
 			moveSound = Sounds.loopThruster;
 			moveSoundPitchMin = 0.3f;
-			moveSoundPitchMax = 1f;
+			moveSoundPitchMax = 1.5f;
 			moveSoundVolume = 0.2f;
 			wreckSoundVolume = 0.7f;
 
@@ -1756,6 +1754,93 @@ public class AstraUnitTypes {
 					despawnEffect = AstraFx.hitColor(this);
 				}};
 			}});
+		}};
+
+		chryx = new CustomCommandUnitType("chryx"){{
+			aiController = InterceptorAI::new;
+			commandController = CommandInterceptorAI::new;
+			flying = true;
+
+			health = 280f;
+			armor = 7f;
+			hitSize = 13f;
+			range = 270f;
+			fogRadius = 15f;
+
+			speed = 4f;
+			accel = 0.085f;
+			drag = 0.04f;
+			rotateSpeed = 4.5f;
+			knockbackMultiplier = 2f;
+
+			lowAltitude = true;
+			engineOffset = 9f;
+			engineSize = 5f;
+			trailLength = 11;
+
+			itemCapacity = 0;
+			circleTarget = true;
+			circleTargetRadius = 150f;
+			wreckSoundVolume = 0.7f;
+			omniMovement = false;
+
+			moveSound = Sounds.loopThruster;
+			moveSoundPitchMin = 0.3f;
+			moveSoundPitchMax = 1.5f;
+			moveSoundVolume = 0.2f;
+
+			weapons.add(
+				new Weapon() {{
+					reload = 11f;
+					shootY = 8f;
+					shootCone = 20f;
+					shoot = new ShootAlternate(6.75f);
+					shootSound = AstraSounds.shootAsilis;
+					shootSoundVolume = 1.4f;
+
+					mirror = false;
+					x = 0;
+					bullet = new BasicBulletType(4f, 17f){{
+						width = 5f;
+						height = 20f;
+						lifetime = 45f;
+						collidesTiles = false;
+
+						frontColor = AstraPal.aaFront;
+						backColor = AstraPal.aaBack;
+						despawnEffect = hitEffect = AstraFx.hitColor(this);
+						shootEffect = FlareFx.colorFlare(this);
+					}};
+				}},
+				new Weapon("astramod-aa-mount") {{
+					reload = 16f;
+					inaccuracy = 5;
+					rotate = true;
+					minShootVelocity = 3.5f;
+
+					x = 5.25f;
+					y = -3f;
+					shootY = 4.75f;
+					autoTarget = true;
+
+					shootSound = AstraSounds.shootAsilis;
+
+					bullet = new BasicBulletType(8f, 19f, "astramod-high-caliber"){{
+						width = 6f;
+						height = 21f;
+						lifetime = 20f;
+						keepVelocity = false;
+						collidesGround = false;
+						armorMultiplier = 0.4f;
+
+						frontColor = AstraPal.aaFront;
+						backColor = AstraPal.aaBack;
+						despawnEffect = AstraFx.hitColor(this);
+						hitEffect = AstraFx.hitSniperColor(this);
+						shootEffect = FlareFx.tFlare(this, AstraPal.aaDark);
+					}};
+				}}
+			);
 		}};
 
 		// region DRAGON
@@ -2075,6 +2160,82 @@ public class AstraUnitTypes {
 
 						weapons.add(new PayloadWeapon(50f, 25f,
 							AstraFx.dynamicBombExplosion(Pal.blastAmmoFront, Pal.blastAmmoBack, 25f)));
+					}};
+				}};
+			}});
+		}};
+
+		gallithus = new AstraBomberUnitType("gallithus", 80f) {{
+			targetFlags = new BlockFlag[] { BlockFlag.storage, BlockFlag.battery, BlockFlag.generator, null };
+			circleTargetRadius = 50;
+
+			health = 900;
+			armor = 5f;
+			hitSize = 17f;
+			itemCapacity = 8;
+
+			speed = 1.2f;
+			accel = 0.08f;
+			drag = 0.03f;
+			rotateSpeed = 3.3f;
+
+			engineOffset = 11.5f;
+			engineSize = 5f;
+			setEnginesMirror(
+				new UnitEngine(10.5f, -3.5f, 4f, 315f),
+				new UnitEngine(7.75f, -10.75f, 3f, 315f)
+			);
+
+			moveSound = Sounds.loopThruster;
+			moveSoundPitchMin = 0.6f;
+			moveSoundVolume = 0.5f;
+
+			weapons.add(new Weapon() {{
+				reload = 150f;
+				shootCone = 180f;
+				shoot.shotDelay = 12f;
+				minShootVelocity = 1.1f;
+
+				mirror = false;
+				x = 0f;
+				y = -4f;
+
+				shootSound = Sounds.shootScepter;
+
+				bullet =  new BombBulletType(40f, 30f, "astramod-heavy-fragger") {{
+					width = 16f;
+					height = 20f;
+
+					status = StatusEffects.blasted;
+					statusDuration = 60f;
+					damage = splashDamage * 0.5f;
+
+					frontColor = Pal.blastAmmoFront;
+					backColor = Pal.blastAmmoBack;
+					shootEffect = FlareFx.crossFlare(this, 1.5f, 4f, 20f);
+					hitEffect = despawnEffect = AstraFx.dynamicBombExplosion(this, 8);
+					smokeEffect = AstraFx.waveColor(this, 24f, 5f, 5f);
+					hitSound = despawnSound = Sounds.shootTank;
+
+					fragLifeMin = 0.3f;
+					fragBullets = 6;
+					fragBullet = new ArtilleryBulletType(1f, 8) {{
+						splashDamage = 20f;
+						splashDamageRadius = 20f;
+						width = height = 12f;
+
+
+						hitSize = 4f;
+						lifetime = 40f;
+						armorMultiplier = 1.5f;
+						shrinkY = 0.8f;
+
+						collidesAir = false;
+
+						frontColor = Pal.blastAmmoFront;
+						backColor = Pal.blastAmmoBack;
+						hitEffect = AstraFx.dynamicExplosion(this, 3);
+						despawnEffect = Fx.none;
 					}};
 				}};
 			}});

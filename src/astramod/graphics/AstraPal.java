@@ -73,6 +73,7 @@ public class AstraPal {
 
 		aaFront = Color.valueOf("c2fdff"),
 		aaBack = Color.valueOf("00f3fb"),
+		aaDark = Color.valueOf("00bcfa"),
 
 		testPink = Color.valueOf("ff22ff"),
 		testPinkDark = Color.valueOf("ee00ee");
